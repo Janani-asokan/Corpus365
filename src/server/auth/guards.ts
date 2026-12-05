@@ -11,6 +11,7 @@ export const HOME_FOR_ROLE: Record<Role, string> = {
   client: "/account",
   partner: "/partner",
   admin: "/admin",
+  developer: "/developer",
 };
 
 /**

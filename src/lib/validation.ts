@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { APP_CATEGORY_SLUGS, INDUSTRY_SLUGS } from "@/domain/marketplace";
 import type { PendingPayment } from "./payment-types";
 
 /** Result shape every form server action returns to `useActionState`. */
@@ -156,4 +157,117 @@ export const payoutSettingsSchema = z.object({
 export function safeNextPath(next: string | null | undefined, fallback = "/"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
   return next;
+}
+
+/* ------------------------------------------------------------ marketplace */
+
+
+const url = (message = "Enter a full web address starting with https://") =>
+  z
+    .string()
+    .trim()
+    .max(300)
+    .transform((v) => (v === "" ? null : v))
+    .nullable()
+    .refine((v) => v === null || /^https?:\/\/[^\s]+\.[^\s]+$/.test(v), message);
+
+const optionalEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .transform((v) => (v === "" ? null : v))
+  .nullable()
+  .refine((v) => v === null || z.email().safeParse(v).success, "Enter a valid email address.");
+
+/** Rupees typed by a person → paise. Blank means "no plan". */
+const rupeesToPaise = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" ? null : v))
+  .nullable()
+  .refine((v) => v === null || /^\d{1,7}(\.\d{1,2})?$/.test(v), "Enter a price in rupees, e.g. 999")
+  .transform((v) => (v === null ? null : Math.round(Number(v) * 100)))
+  .refine((v) => v === null || v > 0, "Price must be more than zero.");
+
+export const developerSignupSchema = z.object({
+  name,
+  email,
+  password,
+  phone,
+  displayName: trimmed(80).min(2, "Enter your company or publisher name."),
+  website: url(),
+  country: trimmed(60).min(2, "Enter your country."),
+  supportEmail: email,
+  agreement: z.literal("on", { error: "You must accept the publisher terms to continue." }),
+});
+
+export const developerProfileSchema = z.object({
+  displayName: trimmed(80).min(2, "Enter your publisher name."),
+  website: url(),
+  bio: optionalText(1000),
+  country: trimmed(60).min(2, "Enter your country."),
+  supportEmail: email,
+});
+
+export const listingSchema = z.object({
+  id: z.string().optional(),
+  name: trimmed(60).min(2, "Enter the application name."),
+  tagline: trimmed(140).min(10, "Write a short description of at least 10 characters."),
+  description: trimmed(5000).min(80, "Write an overview of at least 80 characters."),
+  category: z.enum(APP_CATEGORY_SLUGS, { error: "Choose a category." }),
+  industries: z.array(z.enum(INDUSTRY_SLUGS)).max(10),
+  features: z
+    .string()
+    .max(3000)
+    .transform((v) => v.split("\n").map((f) => f.trim()).filter(Boolean).slice(0, 12))
+    .refine((v) => v.every((f) => f.length <= 120), "Keep each feature under 120 characters."),
+  websiteUrl: url(),
+  documentationUrl: url(),
+  demoVideoUrl: url("Paste a YouTube or Vimeo link."),
+  supportEmail: optionalEmail,
+  supportUrl: url(),
+  systemRequirements: optionalText(1000),
+  trialDays: z
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : Number(v)))
+    .nullable()
+    .refine((v) => v === null || (Number.isInteger(v) && v >= 1 && v <= 90), "Trial length must be 1–90 days."),
+  monthlyPrice: rupeesToPaise,
+  yearlyPrice: rupeesToPaise,
+});
+
+export const enquirySchema = z.object({
+  productId: z.string().min(1),
+  name,
+  email,
+  company: optionalText(120),
+  phone: phone.or(z.literal("")).transform((v) => (v === "" ? null : v)),
+  message: trimmed(2000).min(10, "Tell the publisher a little about what you need."),
+});
+
+export const reviewSchema = z.object({
+  productId: z.string().min(1),
+  rating: z.coerce.number().int().min(1, "Choose a rating.").max(5),
+  title: trimmed(100).min(3, "Add a short title."),
+  body: trimmed(3000).min(20, "Write at least a couple of sentences."),
+});
+
+export const supportSchema = z.object({
+  productId: z.string().optional(),
+  subject: trimmed(120).min(5, "Add a subject."),
+  message: trimmed(4000).min(20, "Describe the problem in a few sentences."),
+});
+
+export const releaseSchema = z.object({
+  productId: z.string().min(1),
+  version: z.string().trim().regex(/^[0-9A-Za-z][0-9A-Za-z.+-]{0,31}$/, "Use a version like 1.2.0"),
+  notes: trimmed(3000).min(5, "Describe what changed."),
+});
+
+/** Multi-value form fields (checkbox groups) need getAll. */
+export function formToObjectWithLists(form: FormData, listKeys: string[]): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = formToObject(form);
+  for (const key of listKeys) out[key] = form.getAll(key).filter((v): v is string => typeof v === "string");
+  return out;
 }

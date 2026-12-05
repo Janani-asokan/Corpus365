@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   // Self-contained server bundle for the Docker image.
   output: "standalone",
   serverExternalPackages: ["pg"],
+  // Logo/screenshot (2 MB) and documentation (5 MB) uploads go through server actions.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

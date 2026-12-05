@@ -70,7 +70,7 @@ beforeAll(async () => {
   product = await single(
     db
       .insert(t.products)
-      .values({ slug: "gym", name: "Gym App", type: "app", category: "Fitness", tagline: "t", description: "d", features: [], worksWith: [], status: "live", icon: "dumbbell", trialDays: 14 })
+      .values({ slug: "gym", name: "Gym App", type: "app", category: "fitness-wellness", tagline: "t", description: "d", features: [], worksWith: [], status: "live", icon: "dumbbell", trialDays: 14 })
       .returning(),
   );
   yearly = await single(db.insert(t.plans).values({ productId: product.id, name: "Yearly", interval: "year", price: rupees(12_000) }).returning());

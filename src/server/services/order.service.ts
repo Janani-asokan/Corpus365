@@ -66,7 +66,8 @@ export async function priceRetailLines(lines: readonly CartLine[]): Promise<Pric
   const priced: PricedLine[] = [];
   for (const line of valid) {
     const product = productRows.find((p) => p.id === line.productId);
-    if (!product || product.status !== "live") continue; // silently drop unavailable items
+    // Only live, published listings can be bought (drafts and suspended apps are dropped).
+    if (!product || product.status !== "live" || product.listingStatus !== "published") continue;
 
     if (product.type === "app") {
       const plan = planRows.find((p) => p.id === line.planId && p.productId === product.id);
@@ -215,7 +216,7 @@ export async function checkout(input: {
 export async function startTrial(input: { userId: string; productId: string; referralCookie?: string | null; now?: Date }): Promise<Subscription> {
   const now = input.now ?? new Date();
   const product = await getProduct(input.productId);
-  if (!product || product.type !== "app" || product.status !== "live" || !product.trialDays) {
+  if (!product || product.type !== "app" || product.status !== "live" || product.listingStatus !== "published" || !product.trialDays) {
     throw new UserFacingError("A free trial is not available for this product.");
   }
   const trialDays = product.trialDays;
@@ -238,6 +239,7 @@ export async function startTrial(input: { userId: string; productId: string; ref
             planId: null,
             partnerId,
             status: "trialing",
+            trialStartedAt: now,
             licenseKey: licenceKey(),
             currentPeriodStart: now,
             currentPeriodEnd: addDays(now, trialDays),

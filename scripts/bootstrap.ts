@@ -20,7 +20,7 @@ export async function seedCatalogue(db: Db): Promise<number> {
     await db.transaction(async (tx) => {
       const [created] = await tx
         .insert(schema.products)
-        .values({ ...product, sortOrder: index })
+        .values({ ...product, sortOrder: index, listingStatus: "published", publishedAt: new Date() })
         .onConflictDoNothing({ target: schema.products.slug })
         .returning();
       if (!created) return; // already exists: admins own it now

@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  AppWindow,
+  BarChart3,
+  Bookmark,
   BookOpen,
+  Building2,
+  ClipboardCheck,
+  FlaskConical,
+  LifeBuoy,
+  MessageSquare,
+  Upload,
+  UserRound,
   FileText,
   Handshake,
   LayoutDashboard,
@@ -34,7 +44,17 @@ const ICONS = {
   payouts: FileText,
   quotes: Inbox,
   store: Store,
-} as const;
+  apps: AppWindow,
+  submit: Upload,
+  analytics: BarChart3,
+  interest: MessageSquare,
+  profile: UserRound,
+  trials: FlaskConical,
+  saved: Bookmark,
+  support: LifeBuoy,
+  review: ClipboardCheck,
+  publishers: Building2,
+} satisfies Record<NavItem["icon"], unknown>;
 
 export function DashboardNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();

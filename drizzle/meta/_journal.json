@@ -15,6 +15,20 @@
       "when": 1795296484323,
       "tag": "0001_updated_at_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796436667888,
+      "tag": "0002_marketplace",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796436781793,
+      "tag": "0003_trial_tracking",
+      "breakpoints": true
     }
   ]
 }

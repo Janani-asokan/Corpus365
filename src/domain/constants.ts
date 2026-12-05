@@ -3,7 +3,12 @@
  * single source of truth for allowed values (used by the schema, validation
  * and UI alike).
  */
-export const ROLES = ["client", "partner", "admin"] as const;
+/**
+ * client: businesses that buy. partner: channel partners who refer and earn.
+ * developer: publishers who list their own applications. admin: Corpus365 staff.
+ * Partner and developer are deliberately separate roles with separate permissions.
+ */
+export const ROLES = ["client", "partner", "admin", "developer"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const PRODUCT_TYPES = ["app", "hardware"] as const;
@@ -42,3 +47,13 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
 export const QUOTE_STATUSES = ["open", "quoted", "closed"] as const;
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
+
+/** Marketplace publication workflow for a listing (independent of sales availability). */
+export const LISTING_STATUSES = ["draft", "in_review", "approved", "published", "rejected", "suspended"] as const;
+export type ListingStatus = (typeof LISTING_STATUSES)[number];
+
+export const ENQUIRY_STATUSES = ["new", "responded", "closed"] as const;
+export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
+
+export const SUPPORT_STATUSES = ["open", "answered", "closed"] as const;
+export type SupportStatus = (typeof SUPPORT_STATUSES)[number];

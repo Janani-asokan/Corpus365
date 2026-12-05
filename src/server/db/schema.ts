@@ -17,6 +17,8 @@ import {
   boolean,
   char,
   check,
+  customType,
+  date,
   index,
   integer,
   pgEnum,
@@ -33,6 +35,9 @@ import {
 import {
   BILLING_INTERVALS,
   COMMISSION_KINDS,
+  ENQUIRY_STATUSES,
+  LISTING_STATUSES,
+  SUPPORT_STATUSES,
   COMMISSION_STATUSES,
   LEAD_STATUSES,
   ORDER_KINDS,
@@ -61,6 +66,12 @@ export const commissionStatusEnum = pgEnum("commission_status", COMMISSION_STATU
 export const payoutStatusEnum = pgEnum("payout_status", PAYOUT_STATUSES);
 export const leadStatusEnum = pgEnum("lead_status", LEAD_STATUSES);
 export const quoteStatusEnum = pgEnum("quote_status", QUOTE_STATUSES);
+export const listingStatusEnum = pgEnum("listing_status", LISTING_STATUSES);
+export const enquiryStatusEnum = pgEnum("enquiry_status", ENQUIRY_STATUSES);
+export const supportStatusEnum = pgEnum("support_status", SUPPORT_STATUSES);
+
+/** Binary column for uploaded media (Postgres bytea). */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
 /** Human-friendly, gap-tolerant order numbers (C365-001001…), race-free. */
 export const orderNumberSeq = pgSequence("order_number_seq", { startWith: 1001 });
@@ -172,11 +183,34 @@ export const products = pgTable(
     /** One-time partner margin on hardware sales, bps. */
     hardwareMargin: integer("hardware_margin"),
     sortOrder: integer("sort_order").notNull().default(0),
+    /* ---- marketplace listing ---- */
+    /** Publisher (developer user). NULL means a first-party Corpus365 product. */
+    developerId: uuid("developer_id").references((): AnyPgColumn => users.id, { onDelete: "restrict" }),
+    listingStatus: listingStatusEnum("listing_status").notNull().default("published"),
+    industries: text("industries").array().notNull().default(sql`'{}'::text[]`),
+    featured: boolean("featured").notNull().default(false),
+    logoAssetId: uuid("logo_asset_id").references((): AnyPgColumn => mediaAssets.id, { onDelete: "set null" }),
+    documentationAssetId: uuid("documentation_asset_id").references((): AnyPgColumn => mediaAssets.id, { onDelete: "set null" }),
+    websiteUrl: text("website_url"),
+    documentationUrl: text("documentation_url"),
+    demoVideoUrl: text("demo_video_url"),
+    supportEmail: text("support_email"),
+    supportUrl: text("support_url"),
+    systemRequirements: text("system_requirements"),
+    /** Latest reviewer feedback shown to the developer (e.g. rejection reason). */
+    reviewNote: text("review_note"),
+    submittedAt: tstz("submitted_at"),
+    publishedAt: tstz("published_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     uniqueIndex("products_slug_key").on(t.slug),
+    check("products_urls_http", sql`coalesce(${t.websiteUrl}, 'https://') ~ '^https?://' and coalesce(${t.documentationUrl}, 'https://') ~ '^https?://' and coalesce(${t.demoVideoUrl}, 'https://') ~ '^https://' and coalesce(${t.supportUrl}, 'https://') ~ '^https?://'`),
+    check("products_category_format", sql`${t.category} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check("products_published_has_date", sql`${t.listingStatus} <> 'published' or ${t.publishedAt} is not null or ${t.developerId} is null`),
+    index("products_public_idx").on(t.listingStatus, t.type, t.category),
+    index("products_developer_idx").on(t.developerId),
     check("products_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
     check("products_unit_price_positive", sql`${t.unitPrice} is null or ${t.unitPrice} > 0`),
     check("products_margin_range", sql`${t.hardwareMargin} is null or ${t.hardwareMargin} between 0 and 10000`),
@@ -306,6 +340,8 @@ export const subscriptions = pgTable(
     currentPeriodEnd: tstz("current_period_end").notNull(),
     cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
     renewalCount: integer("renewal_count").notNull().default(0),
+    /** When the customer started a free trial (kept after conversion, for analytics). */
+    trialStartedAt: tstz("trial_started_at"),
     /** Set when activated from a partner's bulk licence key rather than paid directly. */
     fromLicenceKeyId: uuid("from_licence_key_id").references((): AnyPgColumn => licenceKeys.id, { onDelete: "restrict" }),
     createdAt: createdAt(),
@@ -444,6 +480,165 @@ export const quoteRequests = pgTable(
   (t) => [index("quote_requests_status_created_idx").on(t.status, t.createdAt.desc())],
 );
 
+/* ------------------------------------------------------------ publishers */
+
+/** Public publisher profile for a developer account. */
+export const developerProfiles = pgTable(
+  "developer_profiles",
+  {
+    userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    displayName: text("display_name").notNull(),
+    website: text("website"),
+    bio: text("bio"),
+    country: text("country").notNull().default("India"),
+    supportEmail: text("support_email").notNull(),
+    agreementAcceptedAt: tstz("agreement_accepted_at").notNull(),
+    /** Set when Corpus365 has verified the publisher's identity. */
+    verifiedAt: tstz("verified_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("developer_profiles_slug_key").on(t.slug),
+    check("developer_profiles_slug_format", sql`${t.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
+    check("developer_profiles_website_http", sql`${t.website} is null or ${t.website} ~ '^https?://'`),
+  ],
+);
+
+/** Uploaded files (logos, screenshots, documentation), stored in the database. */
+export const mediaAssets = pgTable(
+  "media_assets",
+  {
+    id: id(),
+    ownerId: uuid("owner_id").references(() => users.id, { onDelete: "set null" }),
+    contentType: text("content_type").notNull(),
+    byteSize: integer("byte_size").notNull(),
+    sha256: char("sha256", { length: 64 }).notNull(),
+    data: bytea("data").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("media_assets_content_type", sql`${t.contentType} in ('image/png', 'image/jpeg', 'image/webp', 'application/pdf')`),
+    check("media_assets_size", sql`${t.byteSize} > 0 and ${t.byteSize} <= 5242880`),
+    index("media_assets_owner_idx").on(t.ownerId),
+  ],
+);
+
+export const productScreenshots = pgTable(
+  "product_screenshots",
+  {
+    id: id(),
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    assetId: uuid("asset_id").notNull().references(() => mediaAssets.id, { onDelete: "cascade" }),
+    caption: text("caption"),
+    position: integer("position").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index("product_screenshots_product_idx").on(t.productId, t.position)],
+);
+
+/** Version history and release notes for an application. */
+export const appReleases = pgTable(
+  "app_releases",
+  {
+    id: id(),
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    version: text("version").notNull(),
+    notes: text("notes").notNull(),
+    releasedAt: tstz("released_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("app_releases_product_version_key").on(t.productId, t.version),
+    check("app_releases_version_format", sql`${t.version} ~ '^[0-9A-Za-z][0-9A-Za-z.+-]{0,31}$'`),
+  ],
+);
+
+/** Daily page-view counters (aggregated; no personal data). */
+export const productViewsDaily = pgTable(
+  "product_views_daily",
+  {
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    views: integer("views").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.day] }), check("product_views_nonnegative", sql`${t.views} >= 0`)],
+);
+
+/** "Contact the publisher" / demo requests from prospective customers. */
+export const enquiries = pgTable(
+  "enquiries",
+  {
+    id: id(),
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    company: text("company"),
+    phone: text("phone"),
+    message: text("message").notNull(),
+    status: enquiryStatusEnum("status").notNull().default("new"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("enquiries_product_created_idx").on(t.productId, t.createdAt.desc())],
+);
+
+export const savedApps = pgTable(
+  "saved_apps",
+  {
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.productId] })],
+);
+
+/** Reviews, accepted only from customers who have used the application. */
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: id(),
+    productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    rating: integer("rating").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    /** Set by moderation; hidden reviews are excluded from ratings. */
+    hiddenAt: tstz("hidden_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("reviews_product_user_key").on(t.productId, t.userId),
+    check("reviews_rating_range", sql`${t.rating} between 1 and 5`),
+    index("reviews_product_idx").on(t.productId, t.createdAt.desc()),
+  ],
+);
+
+export const supportRequests = pgTable(
+  "support_requests",
+  {
+    id: id(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+    subject: text("subject").notNull(),
+    message: text("message").notNull(),
+    status: supportStatusEnum("status").notNull().default("open"),
+    response: text("response"),
+    respondedBy: uuid("responded_by").references(() => users.id, { onDelete: "set null" }),
+    respondedAt: tstz("responded_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("support_requests_answer_consistent", sql`(${t.response} is null) = (${t.respondedAt} is null)`),
+    index("support_requests_user_idx").on(t.userId, t.createdAt.desc()),
+    index("support_requests_product_idx").on(t.productId),
+    index("support_requests_status_idx").on(t.status, t.createdAt),
+  ],
+);
+
 /** Append-only record of sensitive actions, for accountability. */
 export const auditEvents = pgTable(
   "audit_events",
@@ -469,3 +664,9 @@ export type Commission = typeof commissions.$inferSelect;
 export type Payout = typeof payouts.$inferSelect;
 export type Lead = typeof leads.$inferSelect;
 export type QuoteRequest = typeof quoteRequests.$inferSelect;
+export type DeveloperProfile = typeof developerProfiles.$inferSelect;
+export type MediaAsset = typeof mediaAssets.$inferSelect;
+export type Enquiry = typeof enquiries.$inferSelect;
+export type Review = typeof reviews.$inferSelect;
+export type SupportRequest = typeof supportRequests.$inferSelect;
+export type AppRelease = typeof appReleases.$inferSelect;
