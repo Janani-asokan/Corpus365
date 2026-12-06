@@ -44,7 +44,7 @@ export function AppPlanForm({ productId, plans }: { productId: string; plans: Pl
               />
               <span className="flex items-center justify-between gap-2 text-sm font-medium">
                 {plan.name}
-                {plan.note && <span className="rounded-full bg-accent-tint px-2 py-0.5 text-xs">{plan.note}</span>}
+                {plan.note && <span className="rounded-full bg-brand-tint text-brand px-2 py-0.5 text-xs">{plan.note}</span>}
               </span>
               <span className="mt-1 font-display text-2xl font-semibold">
                 {plan.priceLabel}

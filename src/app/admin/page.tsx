@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Handshake, IndianRupee, Percent, Users } from "lucide-react";
 import { requireUser } from "@/server/auth/guards";
 import { getAdminMetrics, listRecentAudit } from "@/server/services/admin.service";
+import { countPendingReviews } from "@/server/services/listing.service";
 import { runRenewalsAction, generatePayoutsAction } from "@/server/actions/admin.actions";
 import { formatCount, formatDate, formatMoney } from "@/lib/format";
 import { paymentStatus } from "@/server/payments";
@@ -23,10 +24,16 @@ export default async function AdminOverviewPage() {
   const m = await getAdminMetrics();
   const audit = await listRecentAudit(12);
   const payments = paymentStatus();
+  const pendingReviews = await countPendingReviews();
 
   return (
     <>
       <PageHeader title="Marketplace overview" description="Live figures against the month-12 targets." />
+      {pendingReviews > 0 && (
+        <Alert tone="info" title={`${pendingReviews} application${pendingReviews === 1 ? "" : "s"} waiting for review`} className="mb-6">
+          <Link href="/admin/apps?status=in_review" className="font-medium underline">Open the review queue</Link>
+        </Alert>
+      )}
       {!payments.ready ? (
         <Alert tone="danger" title="Payments are switched off" className="mb-6">{payments.problem} Clients cannot check out until this is fixed.</Alert>
       ) : payments.provider === "test" ? (

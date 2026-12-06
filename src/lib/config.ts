@@ -2,8 +2,8 @@
 export const config = {
   appUrl: (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   isProduction: process.env.NODE_ENV === "production",
-  supportEmail: "partners@corpus365.example",
-  supportPhone: "+91 00000 00000",
+  /** Public contact address. Set SUPPORT_EMAIL to a mailbox you read. */
+  supportEmail: process.env.SUPPORT_EMAIL ?? "support@corpus365.com",
 } as const;
 
 export const COOKIE = {

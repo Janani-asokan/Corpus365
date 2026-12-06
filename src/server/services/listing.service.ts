@@ -293,3 +293,12 @@ export async function developerProductIds(developerId: string): Promise<string[]
   return (await db.select({ id: products.id }).from(products).where(eq(products.developerId, developerId))).map((r) => r.id);
 }
 
+
+/** Screenshots (with captions) and release notes for a public product page. */
+export async function publicListingExtras(productId: string) {
+  const [screenshots, releases] = await Promise.all([
+    db.select().from(productScreenshots).where(eq(productScreenshots.productId, productId)).orderBy(asc(productScreenshots.position), asc(productScreenshots.createdAt)),
+    db.select().from(appReleases).where(eq(appReleases.productId, productId)).orderBy(desc(appReleases.releasedAt)).limit(10),
+  ]);
+  return { screenshots, releases };
+}

@@ -39,7 +39,7 @@ export function ProductIcon({ icon, type, size = "md", className }: { icon: stri
       aria-hidden
       className={cn(
         "flex shrink-0 items-center justify-center",
-        type === "app" ? "bg-ink text-accent" : "bg-brand-tint text-brand",
+        type === "app" ? "bg-ink text-brand-light" : "bg-brand-tint text-brand",
         box,
         className,
       )}

@@ -32,18 +32,18 @@ export default function PartnersPage() {
     <>
       <section className="bg-ink text-paper">
         <div className="container-page py-16 sm:py-24">
-          <p className="eyebrow !text-accent">Join us</p>
+          <p className="eyebrow !text-brand-light">Join us</p>
           <h1 className="mt-4 max-w-3xl text-4xl leading-[1.05] font-bold sm:text-6xl">Become a Corpus365 Channel Partner</h1>
           <p className="mt-5 max-w-2xl text-lg text-paper/80">
             Help local businesses get set up with software that fits them, and earn on the sale and on every renewal. We are selecting 10–20 partners for the pilot in Kerala and Bengaluru.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton href="/partners/apply" variant="accent" size="lg">Apply free <ArrowRight className="size-4" aria-hidden /></LinkButton>
-            <LinkButton href="/login" size="lg" className="border border-white/20 bg-white/5 hover:bg-white/10">Partner sign in</LinkButton>
+            <LinkButton href="/partners/apply" variant="primary" size="lg">Apply free <ArrowRight className="size-4" aria-hidden /></LinkButton>
+            <LinkButton href="/login" variant="inverse" size="lg">Partner sign in</LinkButton>
           </div>
           <ol className="mt-12 grid gap-4 sm:grid-cols-3">
             {[["Apply", "Free sign-up, no fees"], ["Train", "Short course and demo account"], ["Earn", "On sales and every renewal"]].map(([title, text]) => (
-              <li key={title} className="border-t-4 border-accent bg-ink-soft p-5">
+              <li key={title} className="border-t-4 border-brand-light bg-ink-soft p-5">
                 <p className="font-semibold text-white">{title}</p>
                 <p className="mt-1 text-paper/80">{text}</p>
               </li>
@@ -58,7 +58,7 @@ export default function PartnersPage() {
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {TIERS.map((tier, index) => (
             <div key={tier.id} className="flex flex-col border-b-4 border-brand bg-surface p-5">
-              <div className="flex gap-1 text-accent" aria-hidden>{"★".repeat(index + 1)}</div>
+              <div className="flex gap-1 text-brand-light" aria-hidden>{"★".repeat(index + 1)}</div>
               <h3 className="mt-2 text-lg font-semibold">{tier.name}</h3>
               <p className="text-sm text-ink-muted">
                 {index === TIERS.length - 1 ? `${tier.minActiveClients}+` : `${tier.minActiveClients}–${TIERS[index + 1]!.minActiveClients - 1}`} active clients
@@ -117,11 +117,11 @@ export default function PartnersPage() {
 
       <section className="bg-brand text-paper">
         <div className="container-page py-16 sm:py-20">
-          <p className="eyebrow !text-accent">Our promise</p>
+          <p className="eyebrow !text-white/80">Our promise</p>
           <p className="mt-4 max-w-3xl font-display text-3xl leading-tight font-semibold sm:text-4xl">Partners earn only from software sold and renewed. Never from recruiting.</p>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {["No joining fee or starter kit", "Written agreement before selling", "Single level: no override on others’ sales", "Fixed published prices, honest earnings claims"].map((p) => (
-              <li key={p} className="border-l-4 border-accent pl-3 text-paper/90">{p}</li>
+              <li key={p} className="border-l-4 border-white/60 pl-3 text-paper/90">{p}</li>
             ))}
           </ul>
         </div>

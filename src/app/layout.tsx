@@ -1,20 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/space-grotesk";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { CompareTray } from "@/components/marketplace/compare";
 import { config } from "@/lib/config";
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.appUrl),
-  title: { default: "Corpus365 Marketplace", template: "%s · Corpus365" },
-  description: "Business software for every business, sold and supported by people near you.",
-  openGraph: { siteName: "Corpus365 Marketplace", type: "website" },
+  title: { default: "Corpus365: the application marketplace", template: "%s · Corpus365" },
+  description: "The platform where applications find their audience. Developers publish; businesses discover, compare, try and subscribe.",
+  openGraph: { siteName: "Corpus365", type: "website", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f1a2c",
+  themeColor: "#142d4e",
   width: "device-width",
   initialScale: 1,
 };
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <CompareTray />
       </body>
     </html>
   );

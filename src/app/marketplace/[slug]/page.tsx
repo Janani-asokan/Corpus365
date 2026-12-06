@@ -1,113 +1,283 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, Clock, Wrench } from "lucide-react";
+import { after } from "next/server";
+import { ArrowLeft, BadgeCheck, Bookmark, BookmarkCheck, Check, Clock, Cpu, FileText, Globe, LifeBuoy, Mail, Wrench } from "lucide-react";
 import { getProductBySlug } from "@/server/services/catalog.service";
+import { publicListingExtras } from "@/server/services/listing.service";
+import { canReview, listReviews, myReview, recordView, savedProductIds } from "@/server/services/engagement.service";
+import { mediaUrl } from "@/server/services/media.service";
 import { getCurrentUser } from "@/server/auth/guards";
 import { startTrialAction } from "@/server/actions/shop.actions";
+import { toggleSaveAction } from "@/server/actions/marketplace.actions";
+import { categoryName, industryName, LISTING_STATUS_LABEL, videoEmbedUrl } from "@/domain/marketplace";
 import { yearlySavingPercent } from "@/domain/pricing";
-import { formatMoney } from "@/lib/format";
-import { ProductIcon } from "@/components/ui/product-icon";
+import { formatDate, formatMoney } from "@/lib/format";
+import { config } from "@/lib/config";
 import { StatusBadge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { ActionForm } from "@/components/ui/action-form";
+import { buttonStyles } from "@/components/ui/button";
 import { AppPlanForm, HardwareForm } from "@/components/catalog/add-to-cart-form";
 import { QuoteForm } from "@/components/catalog/quote-form";
+import { AppLogo } from "@/components/catalog/app-logo";
+import { AppPreview } from "@/components/catalog/app-preview";
+import { RatingSummary, Stars } from "@/components/catalog/rating";
+import { EnquiryForm } from "@/components/marketplace/enquiry-form";
+import { ReviewForm } from "@/components/marketplace/review-form";
+import { CompareButton } from "@/components/marketplace/compare";
+import { ScreenshotGallery } from "@/components/marketplace/screenshot-gallery";
 
 type Params = Promise<{ slug: string }>;
 
+/** Public visitors see published listings; the publisher and admins can preview any state. */
+async function loadForViewer(slug: string) {
+  const user = await getCurrentUser();
+  const published = await getProductBySlug(slug);
+  if (published) return { product: published, user, preview: false };
+  if (!user || (user.role !== "admin" && user.role !== "developer")) return null;
+  const draft = await getProductBySlug(slug, { includeUnpublished: true });
+  if (!draft || (user.role !== "admin" && draft.developerId !== user.id)) return null;
+  return { product: draft, user, preview: true };
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const product = await getProductBySlug((await params).slug);
-  return product ? { title: product.name, description: product.tagline } : { title: "Not found" };
+  if (!product) return { title: "Not found", robots: { index: false } };
+  const image = mediaUrl(product.screenshotIds[0] ?? product.logoAssetId);
+  return {
+    title: `${product.name} by ${product.publisher.name}`,
+    description: product.tagline,
+    alternates: { canonical: `/marketplace/${product.slug}` },
+    openGraph: { title: product.name, description: product.tagline, type: "website", url: `/marketplace/${product.slug}`, ...(image ? { images: [image] } : {}) },
+  };
 }
 
 export default async function ProductPage({ params }: { params: Params }) {
-  const product = await getProductBySlug((await params).slug);
-  if (!product) notFound();
-  const user = await getCurrentUser();
+  const loaded = await loadForViewer((await params).slug);
+  if (!loaded) notFound();
+  const { product, user, preview } = loaded;
+  const isApp = product.type === "app";
+
+  // Count the view after the response is sent (never for previews).
+  if (!preview) after(() => recordView(product.id));
+
+  const [extras, reviewRows, saved, eligible, mine] = await Promise.all([
+    publicListingExtras(product.id),
+    listReviews(product.id),
+    user ? savedProductIds(user.id) : Promise.resolve(new Set<string>()),
+    user?.role === "client" ? canReview(user.id, product.id) : Promise.resolve(false),
+    user?.role === "client" ? myReview(user.id, product.id) : Promise.resolve(null),
+  ]);
 
   const monthly = product.plans.find((p) => p.interval === "month");
   const yearly = product.plans.find((p) => p.interval === "year");
   const saving = monthly && yearly ? yearlySavingPercent(monthly.price, yearly.price) : 0;
+  const video = videoEmbedUrl(product.demoVideoUrl);
+  const shots = extras.screenshots.map((s) => ({ id: s.id, url: mediaUrl(s.assetId)!, caption: s.caption }));
+  const supportEmail = product.supportEmail ?? (product.publisher.firstParty ? config.supportEmail : null);
+  const docsUrl = product.documentationAssetId ? mediaUrl(product.documentationAssetId) : product.documentationUrl;
 
   return (
-    <div className="container-page py-8 sm:py-12">
-      <Link href={`/marketplace?type=${product.type}`} className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden /> Back to {product.type === "app" ? "apps" : "hardware"}
-      </Link>
+    <>
+      <JsonLd product={product} />
+      {preview && (
+        <div className="bg-warning-tint">
+          <p className="container-page py-2.5 text-sm text-warning">
+            <strong>Preview.</strong> This listing is “{LISTING_STATUS_LABEL[product.listingStatus]}” and only visible to its publisher and Corpus365 admins.
+          </p>
+        </div>
+      )}
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-        <div>
-          <div className="flex items-start gap-5">
-            <ProductIcon icon={product.icon} type={product.type} size="lg" />
-            <div>
-              <p className="eyebrow">{product.type === "app" ? "App" : "Hardware"} · {product.category}</p>
-              <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">{product.name}</h1>
-              <div className="mt-2"><StatusBadge status={product.status} label={product.status === "live" ? "Available now" : undefined} /></div>
+      {/* Header */}
+      <section className="border-b border-line bg-paper">
+        <div className="container-page py-8 sm:py-10">
+          <Link href={isApp ? "/marketplace?type=app" : "/hardware"} className="inline-flex items-center gap-1 text-sm hover:text-ink">
+            <ArrowLeft className="size-4" aria-hidden /> {isApp ? "All applications" : "All hardware"}
+          </Link>
+          <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+            <div className="flex items-start gap-5">
+              <AppLogo product={product} size="xl" />
+              <div>
+                <p className="eyebrow">{categoryName(product.category)}</p>
+                <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">{product.name}</h1>
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-sm">
+                  by{" "}
+                  {product.publisher.slug ? (
+                    <Link href={`/developers/${product.publisher.slug}`} className="font-medium text-ink hover:text-brand">{product.publisher.name}</Link>
+                  ) : (
+                    <span className="font-medium text-ink">{product.publisher.name}</span>
+                  )}
+                  {product.publisher.verified && <span className="inline-flex items-center gap-1 text-brand"><BadgeCheck className="size-4" aria-hidden />Verified publisher</span>}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <RatingSummary average={product.rating.average} count={product.rating.count} />
+                  {product.status !== "live" && <StatusBadge status={product.status} />}
+                  {isApp && product.trialDays && product.plans.length > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-brand-tint px-2.5 py-0.5 text-xs font-medium text-brand"><Clock className="size-3.5" aria-hidden />{product.trialDays}-day free trial</span>}
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {isApp && <CompareButton slug={product.slug} name={product.name} />}
+              {!preview && (
+                <form action={toggleSaveAction}>
+                  <input type="hidden" name="productId" value={product.id} />
+                  <input type="hidden" name="slug" value={product.slug} />
+                  <button type="submit" className={buttonStyles({ variant: "secondary", size: "sm" })} aria-pressed={saved.has(product.id)}>
+                    {saved.has(product.id) ? <BookmarkCheck className="size-4 text-brand" aria-hidden /> : <Bookmark className="size-4" aria-hidden />}
+                    {saved.has(product.id) ? "Saved" : "Save"}
+                  </button>
+                </form>
+              )}
+              {product.websiteUrl && (
+                <a href={product.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className={buttonStyles({ variant: "secondary", size: "sm" })}>
+                  <Globe className="size-4" aria-hidden /> Website
+                </a>
+              )}
             </div>
           </div>
-          <p className="mt-6 text-lg text-ink-soft">{product.tagline}</p>
-          <p className="mt-3 text-ink-muted">{product.description}</p>
+        </div>
+      </section>
 
-          <h2 className="mt-10 text-lg font-semibold">What’s included</h2>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {product.features.map((feature) => (
-              <li key={feature} className="flex gap-2 text-ink-soft">
-                <Check className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {feature}
-              </li>
-            ))}
-          </ul>
+      <div className="container-page grid gap-10 py-10 lg:grid-cols-[1fr_380px]">
+        <div className="min-w-0 space-y-12">
+          {/* Media */}
+          <section aria-label="Screenshots and demo">
+            {shots.length > 0 ? (
+              <ScreenshotGallery shots={shots} name={product.name} />
+            ) : (
+              <div className="aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] border border-line">
+                <AppPreview category={product.category} type={product.type} name={product.name} />
+              </div>
+            )}
+            {video && (
+              <div className="mt-6">
+                <h2 className="mb-3 text-lg font-semibold">Product demonstration</h2>
+                <div className="aspect-video overflow-hidden rounded-[var(--radius-card)] border border-line bg-ink">
+                  <iframe src={video} title={`${product.name} demo video`} className="size-full" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+                </div>
+              </div>
+            )}
+          </section>
 
-          <h2 className="mt-10 text-lg font-semibold">{product.type === "app" ? "Works with" : "Works with these apps"}</h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {product.worksWith.map((item) => (
-              <li key={item} className="rounded-full border border-line bg-surface px-3 py-1 text-sm">{item}</li>
-            ))}
-          </ul>
+          <section>
+            <h2 className="text-xl font-semibold">Overview</h2>
+            <p className="mt-2 text-lg text-ink">{product.tagline}</p>
+            <div className="mt-4 space-y-3 leading-relaxed whitespace-pre-line">{product.description}</div>
+          </section>
 
-          <div className="mt-10 flex gap-3 rounded-xl border border-line bg-surface p-5">
-            <Wrench className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
-            <p className="text-sm text-ink-soft">
-              <span className="font-medium text-ink">Set up by someone near you.</span> A Corpus365 Channel Partner can demo, install and support this for your business. Got a partner code? Enter it at checkout.
-            </p>
-          </div>
+          <section>
+            <h2 className="text-xl font-semibold">Key features</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {product.features.map((f) => (
+                <li key={f} className="flex gap-3 rounded-xl border border-line p-4">
+                  <Check className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> <span className="text-ink">{f}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="grid gap-6 sm:grid-cols-2">
+            {product.industries.length > 0 && (
+              <div>
+                <h2 className="text-base font-semibold">Supported industries</h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {product.industries.map((i) => (
+                    <li key={i}><Link href={`/marketplace?industry=${i}`} className="rounded-full border border-line px-3 py-1 text-sm hover:border-brand hover:text-brand">{industryName(i)}</Link></li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {product.worksWith.length > 0 && (
+              <div>
+                <h2 className="text-base font-semibold">{isApp ? "Works with" : "Works with these apps"}</h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {product.worksWith.map((w) => <li key={w} className="rounded-full bg-paper px-3 py-1 text-sm">{w}</li>)}
+                </ul>
+              </div>
+            )}
+            {product.systemRequirements && (
+              <div>
+                <h2 className="flex items-center gap-2 text-base font-semibold"><Cpu className="size-4 text-brand" aria-hidden />System requirements</h2>
+                <p className="mt-2 text-sm whitespace-pre-line">{product.systemRequirements}</p>
+              </div>
+            )}
+          </section>
+
+          {extras.releases.length > 0 && (
+            <section>
+              <h2 className="text-xl font-semibold">What’s new</h2>
+              <ol className="mt-4 space-y-4 border-l-2 border-line pl-5">
+                {extras.releases.map((r) => (
+                  <li key={r.id}>
+                    <p className="font-semibold text-ink">Version {r.version} <span className="font-normal text-ink-muted">· {formatDate(r.releasedAt)}</span></p>
+                    <p className="mt-1 text-sm whitespace-pre-line">{r.notes}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {isApp && (
+            <section aria-labelledby="reviews">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 id="reviews" className="text-xl font-semibold">Reviews</h2>
+                {product.rating.average !== null && (
+                  <p className="flex items-center gap-2"><Stars value={product.rating.average} /><span className="font-semibold text-ink">{product.rating.average.toFixed(1)}</span><span>from {product.rating.count} verified customer{product.rating.count === 1 ? "" : "s"}</span></p>
+                )}
+              </div>
+              <p className="mt-1 text-sm">Only customers who have used {product.name} through Corpus365 can leave a review.</p>
+              {reviewRows.length === 0 ? (
+                <p className="mt-4 rounded-xl border border-dashed border-line-strong p-6 text-center text-sm">No reviews yet.</p>
+              ) : (
+                <ul className="mt-5 space-y-4">
+                  {reviewRows.map(({ review, author, company }) => (
+                    <li key={review.id} className="rounded-xl border border-line p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Stars value={review.rating} />
+                        <span className="text-xs">{formatDate(review.createdAt)}</span>
+                      </div>
+                      <p className="mt-2 font-semibold text-ink">{review.title}</p>
+                      <p className="mt-1 text-sm whitespace-pre-line">{review.body}</p>
+                      <p className="mt-3 text-xs">{author}{company && `, ${company}`} · <span className="text-brand">Verified customer</span></p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {eligible && !preview && (
+                <Card className="mt-6 p-5">
+                  <h3 className="mb-4 font-semibold">{mine ? "Update your review" : "Review this application"}</h3>
+                  <ReviewForm productId={product.id} existing={mine} />
+                </Card>
+              )}
+            </section>
+          )}
         </div>
 
-        <aside>
-          <Card className="p-6 lg:sticky lg:top-24">
-            {product.status === "coming_soon" && (
-              <Alert tone="info" title="Coming soon">
-                {product.name} is not available to buy yet. Ask your Corpus365 partner to let you know when it launches.
-              </Alert>
-            )}
-
-            {product.status === "quote_only" && (
+        {/* Purchase sidebar */}
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <Card className="p-6 shadow-[var(--shadow-card)]">
+            {preview ? (
+              <Alert tone="info" title="Preview mode">Buying and trials open once the listing is published.</Alert>
+            ) : product.status === "coming_soon" ? (
+              <Alert tone="info" title="Coming soon">{product.name} isn’t available to buy yet. Ask the publisher below to hear when it launches.</Alert>
+            ) : product.status === "quote_only" ? (
               <>
                 <h2 className="text-lg font-semibold">Get a site quote</h2>
-                <p className="mt-1 mb-5 text-sm text-ink-muted">This is priced per site after a quick survey by your local partner.</p>
+                <p className="mt-1 mb-5 text-sm">Priced per site after a quick survey by a local partner.</p>
                 <QuoteForm productId={product.id} defaults={user ?? undefined} />
               </>
-            )}
-
-            {product.status === "live" && product.type === "app" && (
+            ) : isApp && product.plans.length > 0 ? (
               <div className="space-y-6">
                 <AppPlanForm
                   productId={product.id}
-                  plans={product.plans.map((plan) => ({
-                    id: plan.id,
-                    name: plan.name,
-                    interval: plan.interval,
-                    priceLabel: formatMoney(plan.price),
-                    note: plan.interval === "year" && saving > 0 ? `Save ${saving}%` : undefined,
-                  }))}
+                  plans={product.plans.map((plan) => ({ id: plan.id, name: plan.name, interval: plan.interval, priceLabel: formatMoney(plan.price), note: plan.interval === "year" && saving > 0 ? `Save ${saving}%` : undefined }))}
                 />
                 {product.trialDays && (
                   <div className="border-t border-line pt-5">
-                    <p className="flex items-center gap-2 text-sm font-medium">
-                      <Clock className="size-4 text-brand" aria-hidden /> Not sure yet? Try it free for {product.trialDays} days.
-                    </p>
-                    <p className="mt-1 mb-3 text-sm text-ink-muted">Comes with sample data. No payment needed.</p>
+                    <p className="flex items-center gap-2 text-sm font-medium text-ink"><Clock className="size-4 text-brand" aria-hidden /> Try it free for {product.trialDays} days</p>
+                    <p className="mt-1 mb-3 text-sm">No payment needed to start.</p>
                     <ActionForm action={startTrialAction} label="Start free trial" variant="secondary" size="md" pendingLabel="Starting…">
                       <input type="hidden" name="productId" value={product.id} />
                       <input type="hidden" name="slug" value={product.slug} />
@@ -115,14 +285,54 @@ export default async function ProductPage({ params }: { params: Params }) {
                   </div>
                 )}
               </div>
-            )}
-
-            {product.status === "live" && product.type === "hardware" && product.unitPrice && (
+            ) : isApp ? (
+              <>
+                <h2 className="text-lg font-semibold">Get {product.name}</h2>
+                <p className="mt-1 text-sm">Pricing and sign-up are handled by the publisher.</p>
+                {product.websiteUrl && (
+                  <a href={product.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className={buttonStyles({ size: "lg", className: "mt-5 w-full" })}>Get Started</a>
+                )}
+              </>
+            ) : product.unitPrice ? (
               <HardwareForm productId={product.id} priceLabel={formatMoney(product.unitPrice)} />
-            )}
+            ) : null}
           </Card>
+
+          <Card className="p-6">
+            <h2 className="text-base font-semibold">Support and documentation</h2>
+            <ul className="mt-3 space-y-2.5 text-sm">
+              {docsUrl && <li><a href={docsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-medium text-brand hover:underline"><FileText className="size-4" aria-hidden />Documentation</a></li>}
+              {product.supportUrl && <li><a href={product.supportUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 font-medium text-brand hover:underline"><LifeBuoy className="size-4" aria-hidden />Help centre</a></li>}
+              {supportEmail && <li className="inline-flex items-center gap-2"><Mail className="size-4 text-brand" aria-hidden /><a href={`mailto:${supportEmail}`} className="hover:underline">{supportEmail}</a></li>}
+              {!isApp && <li className="flex gap-2"><Wrench className="size-4 shrink-0 text-brand" aria-hidden />Installed and serviced by a local Corpus365 partner.</li>}
+            </ul>
+          </Card>
+
+          {!preview && (
+            <Card className="p-6">
+              <h2 className="text-base font-semibold">Ask the publisher</h2>
+              <p className="mt-1 mb-4 text-sm">Questions, a live demo, or a custom quote. Your message goes straight to {product.publisher.name}.</p>
+              <EnquiryForm productId={product.id} defaults={user ? { name: user.name, email: user.email, company: user.companyName, phone: user.phone } : undefined} />
+            </Card>
+          )}
         </aside>
       </div>
-    </div>
+    </>
   );
+}
+
+/** schema.org structured data; ratings only when real reviews exist. */
+function JsonLd({ product }: { product: Awaited<ReturnType<typeof getProductBySlug>> & object }) {
+  const url = `${config.appUrl}/marketplace/${product.slug}`;
+  const offers = product.type === "app"
+    ? product.plans.map((p) => ({ "@type": "Offer", price: (p.price / 100).toFixed(2), priceCurrency: "INR", name: p.name, url }))
+    : product.unitPrice ? [{ "@type": "Offer", price: (product.unitPrice / 100).toFixed(2), priceCurrency: "INR", url, availability: "https://schema.org/InStock" }] : [];
+  const data: Record<string, unknown> = product.type === "app"
+    ? { "@context": "https://schema.org", "@type": "SoftwareApplication", name: product.name, description: product.tagline, applicationCategory: "BusinessApplication", operatingSystem: "Web", url, author: { "@type": "Organization", name: product.publisher.name } }
+    : { "@context": "https://schema.org", "@type": "Product", name: product.name, description: product.tagline, url, brand: { "@type": "Brand", name: "Corpus365" } };
+  if (offers.length) data.offers = offers;
+  if (product.rating.average !== null && product.rating.count > 0) {
+    data.aggregateRating = { "@type": "AggregateRating", ratingValue: product.rating.average, reviewCount: product.rating.count };
+  }
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }

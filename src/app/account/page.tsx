@@ -31,7 +31,7 @@ export default async function AccountOverviewPage({ searchParams }: { searchPara
 
   return (
     <>
-      <PageHeader title={`Hello, ${user.name.split(" ")[0]}`} description={user.companyName ?? undefined} actions={<LinkButton href="/marketplace"><Store className="size-4" aria-hidden />Browse apps</LinkButton>} />
+      <PageHeader eyebrow={`Hello, ${user.name.split(" ")[0]}`} title="My applications" description={user.companyName ?? undefined} actions={<LinkButton href="/marketplace"><Store className="size-4" aria-hidden />Browse apps</LinkButton>} />
       {welcome && (
         <Alert tone="success" title="Your account is ready" className="mb-6">
           Start a free trial from the marketplace, or activate a licence key from your partner below.
@@ -46,7 +46,7 @@ export default async function AccountOverviewPage({ searchParams }: { searchPara
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_320px]">
         <Card>
-          <CardHeader title="Your apps" action={<Link href="/account/subscriptions" className="text-sm font-medium text-brand hover:underline">Manage</Link>} />
+          <CardHeader title="Applications you use" action={<Link href="/account/subscriptions" className="text-sm font-medium text-brand hover:underline">Manage</Link>} />
           {subs.length === 0 ? (
             <EmptyState icon={<Store className="size-5" />} title="No apps yet" action={<LinkButton href="/marketplace?type=app">Find an app</LinkButton>}>
               Try any live app free for 14 days with sample data.

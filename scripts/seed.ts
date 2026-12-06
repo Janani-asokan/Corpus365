@@ -17,9 +17,45 @@ import { setMailer } from "@/server/mail/mailer";
 import { setPaymentGateway } from "@/server/payments";
 import { TestPaymentGateway } from "@/server/payments/test-gateway";
 import { addDays } from "@/domain/pricing";
+import { rupees } from "@/domain/money";
 import { checkout, placePartnerBulkOrder, renewSubscription, startTrial } from "@/server/services/order.service";
 import { generatePayouts, markPayoutPaid } from "@/server/services/payout.service";
 import { seedCatalogue } from "./bootstrap";
+import { deflateSync } from "node:zlib";
+import { registerDeveloper } from "@/server/services/developer.service";
+import * as listings from "@/server/services/listing.service";
+import { createEnquiry, recordView, upsertReview } from "@/server/services/engagement.service";
+
+/** A small solid-colour PNG (valid file) so demo listings have real uploaded media. */
+function solidPng(width: number, height: number, rgb: [number, number, number]): File {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (buf: Buffer) => {
+    let c = 0xffffffff;
+    for (const b of buf) c = crcTable[(c ^ b) & 0xff]! ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(body));
+    return Buffer.concat([len, body, sum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 2;
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: width }, () => rgb).flat())]);
+  const raw = Buffer.concat(Array.from({ length: height }, () => row));
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", header), chunk("IDAT", deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]);
+  return new File([png], "demo.png", { type: "image/png" });
+}
 
 setMailer({ send: async () => {} }); // keep seeding quiet
 setPaymentGateway(new TestPaymentGateway()); // demo history never touches a real provider
@@ -212,10 +248,46 @@ async function main() {
     partnerId: anu.id,
   });
 
+  /* --------------------------------------------- demo publisher (dev only) */
+  const publisher = await registerDeveloper({
+    name: "Devika Rao", email: "developer@corpus365.test", password: "Developer@12345", phone: "+91 90000 11111",
+    displayName: "Northwind Labs", website: "https://northwind.example", country: "India", supportEmail: "help@northwind.example",
+  });
+  const clinic = await listings.createListing(publisher.id, {
+    name: "ClinicFlow", tagline: "Appointments, patient records and billing for small clinics.",
+    description: "ClinicFlow helps small clinics run the front desk: online appointment booking, patient records, prescriptions and GST billing in one simple screen. Built with doctors in Kochi and Bengaluru.\n\nWorks in any browser, with automatic daily backups.",
+    category: "healthcare", industries: ["healthcare"], features: ["Online appointment booking", "Patient records and prescriptions", "GST billing and receipts", "SMS reminders"],
+    websiteUrl: "https://northwind.example/clinicflow", documentationUrl: null, demoVideoUrl: null, supportEmail: "help@northwind.example", supportUrl: null,
+    systemRequirements: "Any modern browser. Internet connection.", trialDays: 14, monthlyPrice: rupees(1_499), yearlyPrice: rupees(14_990),
+  });
+  await listings.setListingLogo(publisher.id, clinic.id, solidPng(64, 64, [21, 150, 106]));
+  await listings.addScreenshot(publisher.id, clinic.id, solidPng(320, 200, [243, 246, 249]), "Appointment calendar");
+  await listings.addRelease(publisher.id, clinic.id, "1.0.0", "First public release.");
+  await listings.submitForReview(publisher.id, clinic.id);
+  await listings.reviewListing({ adminId: admin.id, productId: clinic.id, decision: "approved", note: null });
+  await listings.developerTransition(publisher.id, clinic.id, "published");
+
+  const tasks = await listings.createListing(publisher.id, {
+    name: "TeamBoard", tagline: "Simple task boards for small teams.",
+    description: "TeamBoard gives small teams a clear view of who is doing what: boards, due dates, checklists and comments, without the complexity of enterprise tools.",
+    category: "productivity", industries: ["professional-services"], features: ["Kanban boards", "Due dates and reminders", "Checklists", "Comments"],
+    websiteUrl: "https://northwind.example/teamboard", documentationUrl: null, demoVideoUrl: null, supportEmail: "help@northwind.example", supportUrl: null,
+    systemRequirements: null, trialDays: null, monthlyPrice: null, yearlyPrice: null,
+  });
+  await listings.setListingLogo(publisher.id, tasks.id, solidPng(64, 64, [20, 45, 78]));
+  await listings.addScreenshot(publisher.id, tasks.id, solidPng(320, 200, [232, 246, 240]), null);
+  await listings.submitForReview(publisher.id, tasks.id); // waits in the admin review queue
+
+  for (let i = 0; i < 6; i++) await recordView(clinic.id);
+  await createEnquiry({ productId: clinic.id, userId: null, name: "Dr. Mehta", email: "mehta@clinic.example", company: "Mehta Clinic", phone: null, message: "Can ClinicFlow handle two doctors and one front desk?" });
+  await startTrial({ userId: demoClient.id, productId: clinic.id, now: daysAgo(3) });
+  await upsertReview({ userId: demoClient.id, productId: clinic.id, rating: 5, title: "Easy for our front desk", body: "Set up in an afternoon and our receptionist picked it up the same day." });
+
   console.log(`Seeded. Sign in with:
   admin@corpus365.test   / Admin@12345
   partner@corpus365.test / Partner@12345
-  client@corpus365.test  / Client@12345`);
+  client@corpus365.test  / Client@12345
+  developer@corpus365.test / Developer@12345`);
 }
 
 main()

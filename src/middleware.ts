@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE } from "@/lib/config";
 
-const PROTECTED_PREFIXES = ["/account", "/partner", "/admin", "/settings", "/checkout", "/invoices"];
+const PROTECTED_PREFIXES = ["/account", "/partner", "/developer", "/admin", "/settings", "/checkout", "/invoices"];
 
 /**
  * Fast, optimistic gate: bounces visitors without a session cookie to sign-in.

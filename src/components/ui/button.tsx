@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent" | "inverse" | "white";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
@@ -11,6 +11,10 @@ const variants: Record<Variant, string> = {
   secondary: "bg-surface text-ink border border-line-strong hover:bg-white",
   ghost: "text-ink hover:bg-ink/5",
   danger: "bg-danger text-white hover:brightness-110",
+  /** Outline button for dark (navy/emerald) backgrounds. */
+  inverse: "border border-white/30 bg-white/5 text-white hover:bg-white/10",
+  /** Solid white button for emerald backgrounds. */
+  white: "bg-white text-ink shadow-sm hover:bg-paper",
 };
 
 const sizes: Record<Size, string> = {

@@ -39,7 +39,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
       <Card className="p-6 sm:p-10">
         <div className="flex flex-wrap justify-between gap-6">
           <div>
-            <p className="font-display text-xl font-bold">Corpus<span className="text-accent">365</span></p>
+            <p className="font-display text-xl font-bold">Corpus<span className="text-brand">365</span></p>
             <p className="mt-1 text-sm text-ink-muted">Corpus365 Marketplace<br />Kochi, Kerala, India</p>
           </div>
           <div className="text-right">

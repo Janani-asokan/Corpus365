@@ -23,15 +23,15 @@ export function EarningsCalculator() {
         <div>
           <label htmlFor={`${id}-clients`} className="flex justify-between text-sm font-medium">
             <span>Your active clients</span>
-            <span className="font-display text-accent">{clients}</span>
+            <span className="font-display text-brand-light">{clients}</span>
           </label>
-          <input id={`${id}-clients`} type="range" min={1} max={100} value={clients} onChange={(e) => setClients(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-accent)]" />
+          <input id={`${id}-clients`} type="range" min={1} max={100} value={clients} onChange={(e) => setClients(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-brand-light)]" />
         </div>
         <fieldset>
           <legend className="text-sm font-medium">Average app price per client per year</legend>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {PRICES.map((value) => (
-              <label key={value} className={`cursor-pointer rounded-lg border px-3 py-2 text-center text-sm ${price === value ? "border-accent bg-accent/10 text-accent" : "border-white/15 hover:border-white/30"}`}>
+              <label key={value} className={`cursor-pointer rounded-lg border px-3 py-2 text-center text-sm ${price === value ? "border-brand-light bg-brand/15 text-brand-light" : "border-white/15 hover:border-white/30"}`}>
                 <input type="radio" name={`${id}-price`} className="sr-only" checked={price === value} onChange={() => setPrice(value)} />
                 {formatMoney(rupees(value))}
               </label>
@@ -41,21 +41,21 @@ export function EarningsCalculator() {
         <div>
           <label htmlFor={`${id}-renewing`} className="flex justify-between text-sm font-medium">
             <span>Clients renewing each year</span>
-            <span className="font-display text-accent">{renewing}%</span>
+            <span className="font-display text-brand-light">{renewing}%</span>
           </label>
-          <input id={`${id}-renewing`} type="range" min={50} max={100} step={5} value={renewing} onChange={(e) => setRenewing(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-accent)]" />
+          <input id={`${id}-renewing`} type="range" min={50} max={100} step={5} value={renewing} onChange={(e) => setRenewing(Number(e.target.value))} className="mt-2 w-full accent-[var(--color-brand-light)]" />
         </div>
       </div>
 
       <div className="space-y-4" aria-live="polite">
         <p className="text-sm text-paper/70">At this size you would be a <span className="font-semibold text-white">{tier.name}</span>.</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border-t-4 border-accent bg-ink-soft p-4">
-            <p className="font-display text-3xl font-bold text-accent">{formatMoney(estimate.firstYear)}</p>
+          <div className="rounded-xl border-t-4 border-brand-light bg-ink-soft p-4">
+            <p className="font-display text-3xl font-bold text-brand-light">{formatMoney(estimate.firstYear)}</p>
             <p className="mt-1 text-sm text-paper/80">earned on first sales</p>
           </div>
-          <div className="rounded-xl border-t-4 border-accent bg-ink-soft p-4">
-            <p className="font-display text-3xl font-bold text-accent">{formatMoney(estimate.yearlyRenewals)}</p>
+          <div className="rounded-xl border-t-4 border-brand-light bg-ink-soft p-4">
+            <p className="font-display text-3xl font-bold text-brand-light">{formatMoney(estimate.yearlyRenewals)}</p>
             <p className="mt-1 text-sm text-paper/80">every year from renewals</p>
           </div>
         </div>
