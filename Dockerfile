@@ -8,7 +8,9 @@ RUN npm ci --no-audit --no-fund
 
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    SKIP_BUILD_CHECKS=1 \
+    NODE_OPTIONS=--max-old-space-size=640
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # The app is built without a database; nothing connects at build time.

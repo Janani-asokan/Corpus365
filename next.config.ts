@@ -8,8 +8,14 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+// The 1 GB production server builds the image itself; type checking and lint run in CI
+// (npm run typecheck / lint), so the Docker build skips them to stay within memory.
+const skipBuildChecks = process.env.SKIP_BUILD_CHECKS === "1";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  typescript: { ignoreBuildErrors: skipBuildChecks },
+  eslint: { ignoreDuringBuilds: skipBuildChecks },
   poweredByHeader: false,
   // Self-contained server bundle for the Docker image.
   output: "standalone",
