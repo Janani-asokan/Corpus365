@@ -6,11 +6,15 @@ cd /opt/corpus365
 exec 9>/var/lock/corpus365-deploy.lock
 flock -n 9 || { echo "deploy already running"; exit 0; }
 
+# The last successfully deployed commit is recorded only after a deploy finishes,
+# so a failed build or migration is retried on the next run instead of skipped.
+DEPLOYED_FILE=/opt/corpus365/.deployed-commit
 git fetch --quiet origin main
-if [[ "${1:-}" != "--force" && "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]]; then
+TARGET=$(git rev-parse origin/main)
+if [[ "${1:-}" != "--force" && -f "$DEPLOYED_FILE" && "$(cat "$DEPLOYED_FILE")" == "$TARGET" ]]; then
   exit 0
 fi
-git reset --quiet --hard origin/main
+git reset --quiet --hard "$TARGET"
 echo "$(date -Is) deploying $(git rev-parse --short HEAD)"
 
 COMPOSE="docker compose -f deploy/droplet/docker-compose.yml --env-file .env"
@@ -25,4 +29,5 @@ for attempt in 1 2 3; do
 done
 $COMPOSE up -d --remove-orphans
 docker image prune -f >/dev/null
+echo "$TARGET" > "$DEPLOYED_FILE"
 echo "$(date -Is) deployed"
