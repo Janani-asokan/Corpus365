@@ -737,3 +737,6 @@ export type Enquiry = typeof enquiries.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
 export type SupportRequest = typeof supportRequests.$inferSelect;
 export type AppRelease = typeof appReleases.$inferSelect;
+
+/* ------------------------------------------------------------------ HR */
+export * from "./hr-schema";

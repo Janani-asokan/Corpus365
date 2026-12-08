@@ -8,7 +8,8 @@ import { ScreenRecorder } from "./screen-recorder";
 import { logoutAction } from "@/server/actions/auth.actions";
 
 /** Support Hub: Knowledge Base, chat (bot first, then the team), and a screen recorder. */
-export function SupportHub({ name, compact = false }: { name: string; compact?: boolean }) {
+/** `siteUrl` makes the page links absolute when shown on another host (Corpus365 HR). */
+export function SupportHub({ name, compact = false, siteUrl = "" }: { name: string; compact?: boolean; siteUrl?: string }) {
   const [panel, setPanel] = useState<"chat" | "record" | null>(null);
   return (
     <>
@@ -20,11 +21,11 @@ export function SupportHub({ name, compact = false }: { name: string; compact?: 
       >
         {(close) => (
           <>
-            <MenuItem href="/help" onSelect={close} icon={<BookOpen className="size-5" />} title="Knowledge Base" description="How-to answers and feature guides" />
+            <MenuItem href={`${siteUrl}/help`} onSelect={close} icon={<BookOpen className="size-5" />} title="Knowledge Base" description="How-to answers and feature guides" />
             <MenuItem onSelect={() => { close(); setPanel("chat"); }} icon={<MessageSquareText className="size-5" />} title="Chat with us" description="Help bot first, then our team" />
             <MenuItem onSelect={() => { close(); setPanel("record"); }} icon={<Video className="size-5" />} title="Record Screen" description="Show us the problem (up to 2 minutes)" />
             <div className="my-1 h-px bg-line" />
-            <MenuItem href="/support-hub" onSelect={close} icon={<Inbox className="size-5" />} title="My requests" description="Replies from our support team" />
+            <MenuItem href={`${siteUrl}/support-hub`} onSelect={close} icon={<Inbox className="size-5" />} title="My requests" description="Replies from our support team" />
           </>
         )}
       </Popover>
