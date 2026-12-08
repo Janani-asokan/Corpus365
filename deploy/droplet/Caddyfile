@@ -7,3 +7,10 @@
 	encode zstd gzip
 	reverse_proxy app:3000
 }
+
+# Corpus365 HR: the same app answers on hr.<primary host> and serves the HR site.
+# Needs a DNS A record for hr.<primary host> pointing at this server.
+hr.{$PRIMARY_HOST} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
