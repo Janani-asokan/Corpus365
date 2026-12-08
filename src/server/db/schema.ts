@@ -93,9 +93,16 @@ export const users = pgTable(
     id: id(),
     email: text("email").notNull(),
     name: text("name").notNull(),
-    passwordHash: text("password_hash").notNull(),
+    /** Null for accounts that only sign in with Google or a mobile OTP. */
+    passwordHash: text("password_hash"),
     role: roleEnum("role").notNull(),
     phone: text("phone"),
+    emailVerifiedAt: tstz("email_verified_at"),
+    /** Set once the phone number (stored in E.164) was confirmed with an OTP. */
+    phoneVerifiedAt: tstz("phone_verified_at"),
+    /** Google account subject ("sub" claim) for Sign in with Google. */
+    googleSub: text("google_sub"),
+    avatarUrl: text("avatar_url"),
     companyName: text("company_name"),
     city: text("city"),
     /** First-touch partner attribution, fixed once set. */
@@ -106,6 +113,10 @@ export const users = pgTable(
   },
   (t) => [
     uniqueIndex("users_email_key").on(t.email),
+    uniqueIndex("users_google_sub_key").on(t.googleSub),
+    // A confirmed mobile number signs in exactly one account.
+    uniqueIndex("users_verified_phone_key").on(t.phone).where(sql`${t.phoneVerifiedAt} is not null`),
+    check("users_verified_phone_e164", sql`${t.phoneVerifiedAt} is null or ${t.phone} ~ '^\\+[1-9][0-9]{7,14}$'`),
     check("users_email_lowercase", sql`${t.email} = lower(${t.email})`),
     check("users_not_self_referred", sql`${t.referredByPartnerId} is distinct from ${t.id}`),
     index("users_referred_by_idx").on(t.referredByPartnerId),
@@ -134,6 +145,55 @@ export const passwordResetTokens = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("password_reset_tokens_user_idx").on(t.userId)],
+);
+
+export const verificationPurposeEnum = pgEnum("verification_purpose", ["email_verify", "phone_login", "phone_link", "phone_signup_ticket"]);
+
+/**
+ * One-time codes (email verification, mobile OTP) and short-lived tickets.
+ * Only a hash is stored; attempts are capped so codes cannot be brute-forced.
+ */
+export const verificationCodes = pgTable(
+  "verification_codes",
+  {
+    id: id(),
+    purpose: verificationPurposeEnum("purpose").notNull(),
+    /** The email address or E.164 phone number the code was sent to. */
+    target: text("target").notNull(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: tstz("expires_at").notNull(),
+    consumedAt: tstz("consumed_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("verification_codes_lookup_idx").on(t.purpose, t.target, t.createdAt),
+    index("verification_codes_user_idx").on(t.userId),
+    check("verification_codes_attempts", sql`${t.attempts} between 0 and 20`),
+  ],
+);
+
+/** Provider credentials (email, SMS, Google) entered by an admin, encrypted at rest. */
+export const integrationSettings = pgTable("integration_settings", {
+  key: text("key").primaryKey(),
+  /** AES-256-GCM ciphertext of the JSON settings (iv.tag.data, base64url). */
+  value: text("value").notNull(),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: updatedAt(),
+});
+
+/** One-time single sign-on tickets that carry a session to the HR site's own domain. */
+export const ssoTickets = pgTable(
+  "sso_tickets",
+  {
+    id: text("id").primaryKey(), // SHA-256 of the ticket
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: tstz("expires_at").notNull(),
+    usedAt: tstz("used_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sso_tickets_user_idx").on(t.userId)],
 );
 
 export const partnerProfiles = pgTable(

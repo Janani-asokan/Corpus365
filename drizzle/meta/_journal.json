@@ -29,6 +29,13 @@
       "when": 1796436781793,
       "tag": "0003_trial_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796752453568,
+      "tag": "0004_auth_options",
+      "breakpoints": true
     }
   ]
 }

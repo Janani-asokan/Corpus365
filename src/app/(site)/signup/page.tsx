@@ -6,7 +6,8 @@ import { readReferralCode } from "@/server/referral";
 import { findApprovedPartnerByCode } from "@/server/services/partner.service";
 import { getUser } from "@/server/services/user.service";
 import { safeNextPath } from "@/lib/validation";
-import { AuthCard } from "@/components/layout/auth-card";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { AuthOptions } from "@/components/auth/auth-options";
 import { ClientSignupForm } from "@/components/forms/auth-forms";
 
 export const metadata: Metadata = { title: "Create a business account" };
@@ -21,13 +22,12 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   const partnerUser = partner ? await getUser(partner.userId) : null;
 
   return (
-    <AuthCard
-      wide
-      title="Create your business account"
+    <AuthShell
+      title="Create your account"
       description={
         partnerUser
           ? <>You were referred by <span className="font-medium text-ink">{partnerUser.name}</span>, your local Corpus365 partner.</>
-          : "Start free trials, subscribe to apps and manage your invoices in one place."
+          : "Sign up with Google, your email, or your mobile number."
       }
       footer={
         <>
@@ -37,7 +37,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         </>
       }
     >
-      <ClientSignupForm next={next ? safeNextPath(next) : undefined} />
-    </AuthCard>
+      <AuthOptions mode="signup" next={next ? safeNextPath(next) : undefined} emailForm={<ClientSignupForm next={next ? safeNextPath(next) : undefined} />} />
+    </AuthShell>
   );
 }

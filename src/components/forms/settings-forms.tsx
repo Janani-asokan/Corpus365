@@ -36,14 +36,18 @@ export function ProfileForm({ defaults, showCompany }: { defaults: { name: strin
   );
 }
 
-export function PasswordForm() {
+export function PasswordForm({ hasPassword = true }: { hasPassword?: boolean }) {
   const [state, action] = useFormAction(changePasswordAction);
   const errors = state.fieldErrors ?? {};
   return (
     <Form state={state} action={action} className="space-y-4">
-      <Field label="Current password" name="currentPassword" errors={errors.currentPassword}>
-        {(p) => <Input {...p} type="password" autoComplete="current-password" required />}
-      </Field>
+      {hasPassword ? (
+        <Field label="Current password" name="currentPassword" errors={errors.currentPassword}>
+          {(p) => <Input {...p} type="password" autoComplete="current-password" required />}
+        </Field>
+      ) : (
+        <p className="text-sm text-ink-muted">You sign in with Google or a mobile code. Set a password to also sign in with your email.</p>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="New password" name="newPassword" errors={errors.newPassword} hint="At least 8 characters, with a letter and a number.">
           {(p) => <Input {...p} type="password" autoComplete="new-password" required />}
@@ -53,7 +57,7 @@ export function PasswordForm() {
         </Field>
       </div>
       <FormMessage state={state} />
-      <SubmitButton pendingLabel="Saving…">Change password</SubmitButton>
+      <SubmitButton pendingLabel="Saving…">{hasPassword ? "Change password" : "Set password"}</SubmitButton>
     </Form>
   );
 }

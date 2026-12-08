@@ -85,7 +85,7 @@ async function main() {
   };
 
   const admin = await single(
-    db.insert(t.users).values({ email: "admin@corpus365.test", name: "Corpus365 Admin", role: "admin", passwordHash: passwordHash.admin }).returning(),
+    db.insert(t.users).values({ email: "admin@corpus365.test", name: "Corpus365 Admin", role: "admin", passwordHash: passwordHash.admin, emailVerifiedAt: new Date() }).returning(),
   );
 
   async function createPartner(p: {
@@ -96,7 +96,7 @@ async function main() {
     const user = await single(
       db
         .insert(t.users)
-        .values({ email: p.email, name: p.name, role: "partner", passwordHash: passwordHash.partner, city: p.city, phone: "+91 98470 00000", createdAt: joined })
+        .values({ email: p.email, name: p.name, role: "partner", passwordHash: passwordHash.partner, emailVerifiedAt: joined, city: p.city, phone: "+91 98470 00000", createdAt: joined })
         .returning(),
     );
     await db.insert(t.partnerProfiles).values({
@@ -130,6 +130,7 @@ async function main() {
           role: "client",
           phone: "+91 90000 00000",
           passwordHash: passwordHash.client,
+          emailVerifiedAt: new Date(),
           createdAt: daysAgo(c.daysAgo),
         })
         .returning(),
@@ -253,6 +254,7 @@ async function main() {
     name: "Devika Rao", email: "developer@corpus365.test", password: "Developer@12345", phone: "+91 90000 11111",
     displayName: "Northwind Labs", website: "https://northwind.example", country: "India", supportEmail: "help@northwind.example",
   });
+  await db.update(t.users).set({ emailVerifiedAt: new Date() }).where(eq(t.users.id, publisher.id));
   const clinic = await listings.createListing(publisher.id, {
     name: "ClinicFlow", tagline: "Appointments, patient records and billing for small clinics.",
     description: "ClinicFlow helps small clinics run the front desk: online appointment booking, patient records, prescriptions and GST billing in one simple screen. Built with doctors in Kochi and Bengaluru.\n\nWorks in any browser, with automatic daily backups.",

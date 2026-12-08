@@ -3,7 +3,7 @@ import type { Role } from "@/domain/constants";
 export type NavIcon =
   | "dashboard" | "subscriptions" | "orders" | "settings" | "clients" | "earnings" | "bulk" | "resources"
   | "partners" | "products" | "payouts" | "quotes" | "store" | "apps" | "submit" | "analytics" | "interest"
-  | "profile" | "trials" | "saved" | "support" | "review" | "publishers";
+  | "profile" | "trials" | "saved" | "support" | "review" | "publishers" | "integrations";
 
 export interface NavItem {
   href: string;
@@ -52,6 +52,7 @@ export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
     { href: "/admin/products", label: "Catalogue", icon: "products" },
     { href: "/admin/quotes", label: "Quote requests", icon: "quotes" },
     { href: "/admin/support", label: "Support", icon: "support" },
+    { href: "/admin/integrations", label: "Integrations", icon: "integrations" },
     { href: "/settings", label: "Settings", icon: "settings" },
   ],
 };

@@ -43,7 +43,7 @@ async function ensureAdmin(db: Db): Promise<string> {
   if (existing) return `admin ${email} already exists`;
   if (!password || password.length < 12) throw new Error("Set ADMIN_PASSWORD (12+ characters) to create the first admin.");
 
-  await db.insert(schema.users).values({ email, name: "Corpus365 Admin", role: "admin", passwordHash: await hashPassword(password) });
+  await db.insert(schema.users).values({ email, name: "Corpus365 Admin", role: "admin", passwordHash: await hashPassword(password), emailVerifiedAt: new Date() });
   return `created admin ${email}`;
 }
 

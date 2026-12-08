@@ -43,7 +43,8 @@ function snapshot(): Item[] {
   }
   return cached;
 }
-const useCompare = () => useSyncExternalStore(subscribe, snapshot, () => []);
+const NONE: never[] = [];
+const useCompare = () => useSyncExternalStore(subscribe, snapshot, () => NONE);
 
 export function CompareButton({ slug, name }: { slug: string; name: string }) {
   const items = useCompare();

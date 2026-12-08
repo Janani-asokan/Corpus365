@@ -24,7 +24,7 @@ export async function createSession(userId: string): Promise<void> {
   await setSessionCookie(token, expiresAt);
 }
 
-export type SessionUser = Pick<User, "id" | "email" | "name" | "role" | "companyName" | "phone" | "city">;
+export type SessionUser = Pick<User, "id" | "email" | "name" | "role" | "companyName" | "phone" | "city" | "emailVerifiedAt" | "avatarUrl">;
 
 export async function readSession(): Promise<SessionUser | null> {
   const token = (await cookies()).get(COOKIE.session)?.value;
@@ -42,6 +42,8 @@ export async function readSession(): Promise<SessionUser | null> {
         companyName: users.companyName,
         phone: users.phone,
         city: users.city,
+        emailVerifiedAt: users.emailVerifiedAt,
+        avatarUrl: users.avatarUrl,
       })
       .from(sessions)
       .innerJoin(users, eq(users.id, sessions.userId))

@@ -11,6 +11,10 @@ export type ActionState = {
   values?: Record<string, string>;
   /** Set when the browser must complete payment in the provider's checkout. */
   payment?: PendingPayment;
+  /** Multi-step flows (mobile OTP): which step the form should show next. */
+  step?: string;
+  /** Non-sensitive data the next step needs (e.g. the normalised phone number). */
+  data?: Record<string, string>;
 };
 
 export const initialActionState: ActionState = {};
@@ -58,6 +62,27 @@ export const loginSchema = z.object({
   next: z.string().optional(),
 });
 
+export const phoneOtpRequestSchema = z.object({
+  phone: z.string().trim().min(6, "Enter your mobile number.").max(20),
+});
+
+export const otpSchema = z.object({
+  code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code."),
+});
+
+export const phoneOtpVerifySchema = otpSchema.extend({
+  phone: z.string().trim().max(20),
+  next: z.string().optional(),
+});
+
+export const phoneSignupSchema = z.object({
+  name,
+  email,
+  companyName: trimmed(120).min(2, "Enter your business name."),
+  city: trimmed(80).min(2, "Enter your city."),
+  next: z.string().optional(),
+});
+
 export const clientSignupSchema = z.object({
   name,
   email,
@@ -98,7 +123,8 @@ export const profileSchema = z.object({
 
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, "Enter your current password."),
+    // Empty only for accounts without a password (Google / mobile sign-up); the service checks.
+    currentPassword: z.string().default(""),
     newPassword: password,
     confirmPassword: z.string(),
   })

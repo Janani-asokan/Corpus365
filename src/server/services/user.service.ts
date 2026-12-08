@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { first, isUniqueViolation, single } from "@/server/db/query";
 import { partnerProfiles, passwordResetTokens, users, type User } from "@/server/db/schema";
@@ -9,6 +9,8 @@ import { UserFacingError } from "@/lib/errors";
 import { randomCode, secureToken, sha256 } from "@/lib/random";
 import { config } from "@/lib/config";
 import { audit } from "./audit.service";
+import { consumeCode, consumePhoneTicket, issueCode, readPhoneTicket } from "./verification.service";
+import { sendOtpSms } from "@/server/sms/sms";
 
 const RESET_TOKEN_MINUTES = 30;
 const EMAIL_TAKEN = "An account with this email already exists. Try signing in instead.";
@@ -24,7 +26,7 @@ export async function getUser(id: string): Promise<User | null> {
 /** Returns the user only if the password matches; constant-ish time either way. */
 export async function authenticate(email: string, password: string): Promise<User | null> {
   const user = await findUserByEmail(email);
-  if (!user) return verifyAgainstDummy(password).then(() => null);
+  if (!user?.passwordHash) return verifyAgainstDummy(password).then(() => null);
   return (await verifyPassword(password, user.passwordHash)) ? user : null;
 }
 
@@ -126,7 +128,9 @@ export async function updateProfile(
 
 export async function changePassword(userId: string, current: string, next: string): Promise<void> {
   const user = await getUser(userId);
-  if (!user || !(await verifyPassword(current, user.passwordHash))) {
+  if (!user) throw new UserFacingError("Your account could not be found.");
+  // Accounts created with Google or a mobile OTP have no password yet: they set one here.
+  if (user.passwordHash && !(await verifyPassword(current, user.passwordHash))) {
     throw new UserFacingError("Your current password is incorrect.");
   }
   const passwordHash = await hashPassword(next);
@@ -174,4 +178,126 @@ export async function resetPassword(token: string, password: string): Promise<vo
     return claimed.userId;
   });
   await revokeAllSessions(userId);
+}
+
+/* ------------------------------------------------------- verification */
+
+export async function sendEmailVerification(userId: string): Promise<void> {
+  const user = await getUser(userId);
+  if (!user || user.emailVerifiedAt) return;
+  const code = await issueCode("email_verify", user.email, user.id);
+  await getMailer().send({
+    to: user.email,
+    subject: `${code} is your Corpus365 verification code`,
+    text: `Hi ${user.name},\n\nYour Corpus365 email verification code is ${code}. It expires in 10 minutes.\n\nIf you did not create an account, you can ignore this email.`,
+  });
+}
+
+export async function verifyEmail(userId: string, code: string): Promise<void> {
+  const user = await getUser(userId);
+  if (!user) throw new UserFacingError("Your account could not be found.");
+  if (user.emailVerifiedAt) return;
+  const { userId: owner } = await consumeCode("email_verify", user.email, code);
+  if (owner !== user.id) throw new UserFacingError("This code has expired. Ask for a new one.");
+  await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, user.id));
+  await audit(db, { actorId: user.id, action: "user.email_verified", entityId: user.id });
+}
+
+export async function findUserByVerifiedPhone(phone: string): Promise<User | null> {
+  return (await first(db.select().from(users).where(and(eq(users.phone, phone), isNotNull(users.phoneVerifiedAt))).limit(1))) ?? null;
+}
+
+/** Sends a sign-in OTP. Works for new numbers too (they continue to sign-up). */
+export async function sendPhoneLoginCode(phone: string): Promise<void> {
+  const code = await issueCode("phone_login", phone);
+  await sendOtpSms(phone, code);
+}
+
+export type PhoneLoginResult = { kind: "signed_in"; user: User } | { kind: "new_number"; phone: string };
+
+export async function verifyPhoneLogin(phone: string, code: string): Promise<PhoneLoginResult> {
+  await consumeCode("phone_login", phone, code);
+  const user = await findUserByVerifiedPhone(phone);
+  return user ? { kind: "signed_in", user } : { kind: "new_number", phone };
+}
+
+/** Creates a business account for a mobile number proven by an OTP ticket. */
+export async function registerWithPhone(
+  ticket: string,
+  input: { name: string; email: string; companyName: string; city: string; referredByPartnerId: string | null },
+): Promise<User> {
+  const phone = await readPhoneTicket(ticket);
+  if (!phone) throw new UserFacingError("Your mobile verification expired. Please verify your number again.");
+  await assertEmailFree(input.email);
+  if (await findUserByVerifiedPhone(phone)) throw new UserFacingError("This mobile number is already registered. Sign in with it instead.");
+  const user = await single(
+    db.insert(users).values({ ...input, phone, phoneVerifiedAt: new Date(), role: "client", passwordHash: null }).returning(),
+  ).catch(rethrowDuplicateEmail);
+  await consumePhoneTicket(ticket);
+  await audit(db, { actorId: user.id, action: "user.registered_phone", entityId: user.id });
+  return user;
+}
+
+/** Adds or changes the mobile number on an account after an OTP check. */
+export async function sendPhoneLinkCode(userId: string, phone: string): Promise<void> {
+  const other = await findUserByVerifiedPhone(phone);
+  if (other && other.id !== userId) throw new UserFacingError("This mobile number is already used by another account.");
+  const code = await issueCode("phone_link", phone, userId);
+  await sendOtpSms(phone, code);
+}
+
+export async function verifyPhoneLink(userId: string, phone: string, code: string): Promise<void> {
+  const { userId: owner } = await consumeCode("phone_link", phone, code);
+  if (owner !== userId) throw new UserFacingError("This code has expired. Ask for a new one.");
+  await db
+    .update(users)
+    .set({ phone, phoneVerifiedAt: new Date() })
+    .where(eq(users.id, userId))
+    .catch((error: unknown) => {
+      if (isUniqueViolation(error, "users_verified_phone_key")) throw new UserFacingError("This mobile number is already used by another account.");
+      throw error;
+    });
+  await audit(db, { actorId: userId, action: "user.phone_verified", entityId: userId });
+}
+
+/**
+ * Sign in with Google. Matches by Google account first, then by verified
+ * email (linking the Google account), otherwise creates a business account.
+ */
+export async function signInWithGoogle(
+  profile: { sub: string; email: string; name: string; picture: string | null },
+  referredByPartnerId: string | null,
+): Promise<{ user: User; created: boolean }> {
+  const email = profile.email.toLowerCase();
+  const bySub = await first(db.select().from(users).where(eq(users.googleSub, profile.sub)).limit(1));
+  if (bySub) return { user: bySub, created: false };
+
+  const byEmail = await findUserByEmail(email);
+  if (byEmail) {
+    // If nobody ever proved they own this email, whoever set its password may not be
+    // the owner: Google has now proven ownership, so drop that password and its sessions.
+    const unproven = !byEmail.emailVerifiedAt;
+    const [linked] = await db
+      .update(users)
+      .set({
+        googleSub: profile.sub,
+        emailVerifiedAt: byEmail.emailVerifiedAt ?? new Date(),
+        avatarUrl: byEmail.avatarUrl ?? profile.picture,
+        ...(unproven ? { passwordHash: null } : {}),
+      })
+      .where(eq(users.id, byEmail.id))
+      .returning();
+    if (unproven) await revokeAllSessions(byEmail.id);
+    await audit(db, { actorId: byEmail.id, action: "user.google_linked", entityId: byEmail.id });
+    return { user: linked!, created: false };
+  }
+
+  const user = await single(
+    db
+      .insert(users)
+      .values({ email, name: profile.name.slice(0, 80) || email.split("@")[0]!, role: "client", passwordHash: null, googleSub: profile.sub, emailVerifiedAt: new Date(), avatarUrl: profile.picture, referredByPartnerId })
+      .returning(),
+  ).catch(rethrowDuplicateEmail);
+  await audit(db, { actorId: user.id, action: "user.registered_google", entityId: user.id });
+  return { user, created: true };
 }

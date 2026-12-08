@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { Role } from "@/domain/constants";
+import { emailDeliveryAvailable } from "@/server/mail/mailer";
 import { readSession, type SessionUser } from "./session";
 
 /** The signed-in user for this request (memoised per request). */
@@ -25,5 +26,9 @@ export async function requireUser(roles?: readonly Role[], nextPath?: string): P
     redirect(nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login");
   }
   if (roles && !roles.includes(user.role)) redirect(HOME_FOR_ROLE[user.role]);
+  // Confirmed email before using the account (skipped only while no email provider is set up).
+  if (!user.emailVerifiedAt && (await emailDeliveryAvailable())) {
+    redirect(`/verify-email?next=${encodeURIComponent(nextPath ?? HOME_FOR_ROLE[user.role])}`);
+  }
   return user;
 }

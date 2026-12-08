@@ -10,4 +10,6 @@ export const COOKIE = {
   session: "c365_session",
   referral: "c365_ref",
   cart: "c365_cart",
+  oauth: "c365_oauth",
+  phoneTicket: "c365_phone_ticket",
 } as const;

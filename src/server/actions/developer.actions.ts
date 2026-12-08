@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/guards";
 import { createSession } from "@/server/auth/session";
+import { afterSignIn } from "@/server/auth/after-sign-in";
 import { registerDeveloper, updateDeveloperProfile } from "@/server/services/developer.service";
 import * as listings from "@/server/services/listing.service";
 import { respondToSupport, setEnquiryStatus } from "@/server/services/engagement.service";
@@ -34,7 +35,7 @@ export async function developerSignupAction(_prev: ActionState, form: FormData):
   });
   if (!result.ok) return result;
   await createSession(userId);
-  redirect("/developer?welcome=1");
+  redirect(await afterSignIn({ id: userId, emailVerifiedAt: null }, "/developer?welcome=1"));
 }
 
 export async function saveListingAction(_prev: ActionState, form: FormData): Promise<ActionState> {
