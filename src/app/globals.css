@@ -100,3 +100,28 @@
 .animate-float-a { animation: float-a 7s ease-in-out infinite; }
 .animate-float-b { animation: float-b 8s ease-in-out infinite; }
 .animate-fade-up { animation: fade-up 0.6s ease-out both; }
+
+/* 3D scenes: perspective stage, layered depth and a moving floor grid. */
+.stage-3d { perspective: 1400px; perspective-origin: 50% 40%; }
+.preserve-3d { transform-style: preserve-3d; }
+.tilt-3d {
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--base-rx, 6deg) + var(--rx, 0deg))) rotateY(calc(var(--base-ry, -12deg) + var(--ry, 0deg)));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.floor-3d {
+  position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%;
+  transform: perspective(600px) rotateX(68deg); transform-origin: 50% 100%;
+  background-image: linear-gradient(rgb(95 209 164 / 0.5) 1px, transparent 1px), linear-gradient(90deg, rgb(95 209 164 / 0.5) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to top, black 10%, transparent 85%);
+  animation: floor-move 6s linear infinite;
+}
+@keyframes floor-move { to { background-position: 0 56px; } }
+@keyframes orb { 0%, 100% { transform: translate3d(0, 0, 0) scale(1) } 50% { transform: translate3d(30px, -20px, 0) scale(1.08) } }
+.animate-orb { animation: orb 14s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .floor-3d, .animate-orb { animation: none; }
+  .tilt-3d { transition: none; }
+}

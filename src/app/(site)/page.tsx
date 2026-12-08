@@ -37,6 +37,8 @@ import { ProductCard } from "@/components/catalog/product-card";
 import { AppLogo } from "@/components/catalog/app-logo";
 import { HeroShowcase, type ShowcaseApp } from "@/components/home/hero-showcase";
 import { Section, SectionHeading } from "@/components/home/section";
+import { HrSpotlight } from "@/components/home/hr-spotlight";
+import { PhotoStack } from "@/components/home/photo-stack";
 
 export const dynamic = "force-dynamic";
 
@@ -109,9 +111,11 @@ export default async function HomePage() {
   return (
     <>
       {/* B. Hero */}
-      <section className="relative overflow-hidden bg-ink text-white">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_80%_at_85%_20%,rgb(21_150_106/0.28),transparent_60%)]" />
-        <div aria-hidden className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:48px_48px]" />
+      <section data-tilt-area className="relative overflow-hidden bg-ink text-white">
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_80%_at_85%_20%,rgb(21_150_106/0.30),transparent_60%)]" />
+        <div aria-hidden className="animate-orb absolute -top-24 -left-24 size-96 rounded-full bg-brand/20 blur-3xl" />
+        <div aria-hidden className="animate-orb absolute right-[-6rem] bottom-[-8rem] size-[28rem] rounded-full bg-sky-500/10 blur-3xl [animation-delay:-7s]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden"><div className="floor-3d" /></div>
         <div className="container-page relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:py-24">
           <div className="animate-fade-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-brand-light">
@@ -140,6 +144,9 @@ export default async function HomePage() {
           <HeroShowcase apps={showcase} />
         </div>
       </section>
+
+      {/* Corpus365 HR spotlight */}
+      <HrSpotlight />
 
       {/* C. Discovery */}
       <Section tone="grey">
@@ -233,7 +240,9 @@ export default async function HomePage() {
             <p className="section-lead">Search by what you need, filter by your industry, and compare applications side by side: features, pricing, trials and publisher details on one screen. Try free where a trial is offered, then subscribe and pay securely online.</p>
             <LinkButton href="/marketplace" size="lg" className="mt-8">Explore Applications</LinkButton>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+          <PhotoStack />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2">
             {[
               { Icon: Search, title: "Discover", text: "Search by name, feature or publisher; browse by category and industry." },
               { Icon: Layers, title: "Compare", text: "Put up to three applications side by side before you decide." },
@@ -246,6 +255,7 @@ export default async function HomePage() {
                 <p className="mt-1 text-sm">{text}</p>
               </div>
             ))}
+          </div>
           </div>
         </div>
       </Section>
@@ -330,8 +340,10 @@ export default async function HomePage() {
       </Section>
 
       {/* K. Final CTA */}
-      <section className="bg-brand">
-        <div className="container-page flex flex-col items-start justify-between gap-6 py-16 md:flex-row md:items-center">
+      <section className="relative overflow-hidden bg-brand">
+        <div aria-hidden className="absolute inset-0 bg-[url('/images/all-hands.webp')] bg-cover bg-center opacity-20 mix-blend-luminosity" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-brand via-brand/90 to-brand/60" />
+        <div className="container-page relative flex flex-col items-start justify-between gap-6 py-16 md:flex-row md:items-center">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Your Next Opportunity Starts Here.</h2>
             <p className="mt-2 text-white/85">Publish what you’ve built, or find what your business needs.</p>

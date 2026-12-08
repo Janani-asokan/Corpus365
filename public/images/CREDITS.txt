@@ -1,0 +1,6 @@
+Photos from Unsplash (https://unsplash.com/license), free for commercial use.
+auth-panel.jpg   https://unsplash.com/photos/photo-1522071820081-009f0129c71c
+hr-team.webp     https://unsplash.com/photos/photo-1600880292203-757bb62b4baf
+team-build.webp  https://unsplash.com/photos/photo-1531482615713-2afd69097998
+dashboard.webp   https://unsplash.com/photos/photo-1460925895917-afdab827c52f
+all-hands.webp   https://unsplash.com/photos/photo-1556761175-5973dc0f32e7
