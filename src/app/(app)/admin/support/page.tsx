@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
+import { ChannelChip, RecordingPlayer } from "@/components/app/support-extras";
 import { SupportReplyForm } from "@/components/developer/support-reply-form";
 
 export const metadata: Metadata = { title: "Support" };
@@ -26,7 +27,9 @@ export default async function AdminSupportPage() {
                   <StatusBadge status={request.status === "open" ? "pending" : request.status === "answered" ? "active" : "closed"} label={humanize(request.status)} />
                 </div>
                 <p className="text-xs">{customer}{company && `, ${company}`} · {email} · {productName ?? "Account / billing"} · {formatDate(request.createdAt)}</p>
+                <div className="mt-1"><ChannelChip channel={request.channel} /></div>
                 <p className="mt-2 text-sm whitespace-pre-line">{request.message}</p>
+                {request.attachmentAssetId && <RecordingPlayer requestId={request.id} />}
                 {request.response ? <p className="mt-3 rounded-lg bg-paper p-3 text-sm whitespace-pre-line"><span className="font-medium text-ink">Reply:</span> {request.response}</p> : request.status !== "closed" && <SupportReplyForm requestId={request.id} />}
               </li>
             ))}

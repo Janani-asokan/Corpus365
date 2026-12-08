@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, inArray, isNotNull, isNull, or, sql, sum } from "drizzle-orm";
 import { db } from "@/server/db/client";
-import { first } from "@/server/db/query";
+import { first, single } from "@/server/db/query";
 import {
   enquiries,
   orderItems,
@@ -139,9 +139,33 @@ export async function setReviewHidden(reviewId: string, hidden: boolean): Promis
 
 /* -------------------------------------------------------------- support */
 
-export async function createSupportRequest(input: { userId: string; productId: string | null; subject: string; message: string }): Promise<void> {
+export async function createSupportRequest(input: {
+  userId: string;
+  productId: string | null;
+  subject: string;
+  message: string;
+  channel?: "form" | "chat" | "recording";
+  attachmentAssetId?: string | null;
+}): Promise<string> {
   const productId = isUuid(input.productId) ? input.productId : null;
-  await db.insert(supportRequests).values({ ...input, productId });
+  const row = await single(db.insert(supportRequests).values({ ...input, productId }).returning({ id: supportRequests.id }));
+  return row.id;
+}
+
+/** Who may watch a request's attachment: its author, admins, or the publisher of the app it is about. */
+export async function supportAttachmentFor(viewer: { id: string; role: string }, requestId: string) {
+  if (!isUuid(requestId)) return null;
+  const row = await first(
+    db
+      .select({ userId: supportRequests.userId, assetId: supportRequests.attachmentAssetId, developerId: products.developerId })
+      .from(supportRequests)
+      .leftJoin(products, eq(products.id, supportRequests.productId))
+      .where(eq(supportRequests.id, requestId))
+      .limit(1),
+  );
+  if (!row?.assetId) return null;
+  const allowed = row.userId === viewer.id || viewer.role === "admin" || (row.developerId !== null && row.developerId === viewer.id);
+  return allowed ? row.assetId : null;
 }
 
 export async function listSupportForCustomer(userId: string) {

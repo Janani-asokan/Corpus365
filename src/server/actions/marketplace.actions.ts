@@ -51,7 +51,8 @@ export async function supportRequestAction(_prev: ActionState, form: FormData): 
 }
 
 export async function closeSupportAction(form: FormData): Promise<void> {
-  const user = await requireUser(["client"]);
+  const user = await requireUser();
   await engagement.closeSupportRequest(user.id, String(form.get("requestId") ?? ""));
   revalidatePath("/account/support");
+  revalidatePath("/support-hub");
 }

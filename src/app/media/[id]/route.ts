@@ -7,7 +7,7 @@ import { getMedia } from "@/server/services/media.service";
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const asset = await getMedia((await params).id);
-  if (!asset) return new Response("Not found", { status: 404 });
+  if (!asset || asset.isPrivate) return new Response("Not found", { status: 404 });
 
   return new Response(new Uint8Array(asset.data), {
     headers: {

@@ -576,11 +576,13 @@ export const mediaAssets = pgTable(
     byteSize: integer("byte_size").notNull(),
     sha256: char("sha256", { length: 64 }).notNull(),
     data: bytea("data").notNull(),
+    /** Private assets (screen recordings, HR documents) are never served by the public /media route. */
+    isPrivate: boolean("is_private").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [
-    check("media_assets_content_type", sql`${t.contentType} in ('image/png', 'image/jpeg', 'image/webp', 'application/pdf')`),
-    check("media_assets_size", sql`${t.byteSize} > 0 and ${t.byteSize} <= 5242880`),
+    check("media_assets_content_type", sql`${t.contentType} in ('image/png', 'image/jpeg', 'image/webp', 'application/pdf', 'video/webm', 'video/mp4')`),
+    check("media_assets_size", sql`${t.byteSize} > 0 and ${t.byteSize} <= 10485760`),
     index("media_assets_owner_idx").on(t.ownerId),
   ],
 );
@@ -685,6 +687,9 @@ export const supportRequests = pgTable(
     subject: text("subject").notNull(),
     message: text("message").notNull(),
     status: supportStatusEnum("status").notNull().default("open"),
+    /** How the request arrived: the form, the help chat, or a screen recording. */
+    channel: text("channel").notNull().default("form"),
+    attachmentAssetId: uuid("attachment_asset_id").references(() => mediaAssets.id, { onDelete: "set null" }),
     response: text("response"),
     respondedBy: uuid("responded_by").references(() => users.id, { onDelete: "set null" }),
     respondedAt: tstz("responded_at"),
@@ -693,6 +698,8 @@ export const supportRequests = pgTable(
   },
   (t) => [
     check("support_requests_answer_consistent", sql`(${t.response} is null) = (${t.respondedAt} is null)`),
+    check("support_requests_channel", sql`${t.channel} in ('form', 'chat', 'recording')`),
+    index("support_requests_attachment_idx").on(t.attachmentAssetId),
     index("support_requests_user_idx").on(t.userId, t.createdAt.desc()),
     index("support_requests_product_idx").on(t.productId),
     index("support_requests_status_idx").on(t.status, t.createdAt),

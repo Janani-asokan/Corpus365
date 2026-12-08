@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RecordingPlayer } from "@/components/app/support-extras";
 import { MessageSquare } from "lucide-react";
 import { requireUser } from "@/server/auth/guards";
 import { listEnquiriesForDeveloper, listSupportForResponder } from "@/server/services/engagement.service";
@@ -57,6 +58,7 @@ export default async function DeveloperInterestPage() {
                 </div>
                 <p className="text-xs">{customer}{company && `, ${company}`} · {productName} · {formatDate(request.createdAt)}</p>
                 <p className="mt-2 text-sm whitespace-pre-line">{request.message}</p>
+                {request.attachmentAssetId && <RecordingPlayer requestId={request.id} />}
                 {request.response ? (
                   <p className="mt-3 rounded-lg bg-paper p-3 text-sm whitespace-pre-line"><span className="font-medium text-ink">Your reply:</span> {request.response}</p>
                 ) : request.status !== "closed" && <SupportReplyForm requestId={request.id} />}
