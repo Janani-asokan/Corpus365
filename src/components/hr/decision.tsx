@@ -38,7 +38,7 @@ export function MiniAction({
   action: Action;
   values: Record<string, string>;
   label: React.ReactNode;
-  tone?: "ghost" | "primary" | "danger";
+  tone?: "ghost" | "primary" | "danger" | "plain";
   confirm?: string;
   className?: string;
 }) {
@@ -53,6 +53,7 @@ export function MiniAction({
           tone === "primary" && "bg-brand text-white hover:bg-brand-hover",
           tone === "ghost" && "border border-line-strong text-ink hover:bg-paper",
           tone === "danger" && "text-danger hover:bg-danger-tint",
+          tone === "plain" && "h-auto w-full justify-start px-2 py-1.5 text-sm font-normal hover:bg-paper",
         )}
       >
         {label}
