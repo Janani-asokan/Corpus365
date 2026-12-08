@@ -59,7 +59,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
                 submitLabel="Add job"
                 columns={2}
                 fields={[
-                  { name: "projectId", label: "Project", type: "select", options: projectList.filter((p) => p.project.status === "active").map((p) => ({ value: p.project.id, label: p.project.name })), wide: true },
+                  { name: "projectId", label: "Project", type: "select", options: projectList.filter((p) => p.project.status === "active").map((p) => ({ value: p.project.id, label: p.project.name })), defaultValue: projectList.find((p) => p.project.status === "active")?.project.id, wide: true },
                   { name: "name", label: "Job name", placeholder: "Design review", wide: true },
                   { name: "assigneeId", label: "Assignee", type: "select", options: people.map((p) => ({ value: p.id, label: p.name })), optional: true, wide: true },
                   { name: "startDate", label: "Start", type: "date", optional: true },

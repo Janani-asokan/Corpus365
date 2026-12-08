@@ -15,6 +15,35 @@ export type ProductSeed = Omit<typeof t.products.$inferInsert, "sortOrder"> & {
 
 export const CATALOGUE: ProductSeed[] = [
   {
+    slug: "corpus365-hr",
+    featured: true,
+    industries: ["retail", "manufacturing", "professional-services", "education", "healthcare"],
+    name: "Corpus365 HR",
+    type: "app",
+    category: "human-resources",
+    icon: "users",
+    status: "live",
+    trialDays: 14,
+    tagline: "Attendance, leave, time tracking and people records for growing teams.",
+    description:
+      "Corpus365's own HR suite, running at hr.corpus365.com. Employees check in and out, apply for leave, log time and submit timesheets; managers approve from one inbox; HR keeps employee records, onboarding and exit checklists, performance reviews, OKRs, HR letters, travel and benefit claims, salary structures and reports. Sign in with the same Corpus365 account.",
+    features: [
+      "Check-in and check-out with weekly attendance summary",
+      "Leave balances, holidays and approvals",
+      "Time logs, timer, timesheets, jobs and projects",
+      "Onboarding and offboarding checklists",
+      "Performance reviews and OKRs",
+      "HR letters, files, travel and benefit claims",
+      "Reports for leave, attendance, time and OKRs",
+    ],
+    worksWith: ["Biometric attendance"],
+    websiteUrl: "https://hr.corpus365.com",
+    plans: [
+      { name: "Monthly", interval: "month", price: rupees(999) },
+      { name: "Yearly", interval: "year", price: rupees(9_990) },
+    ],
+  },
+  {
     slug: "fitness-center-management",
     featured: true,
     industries: ["fitness"],

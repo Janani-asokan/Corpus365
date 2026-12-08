@@ -1,6 +1,6 @@
 import type { HrContext } from "@/server/hr/context";
 import { myRequests, pendingRequests, type RequestKind } from "@/server/hr/people.service";
-import { formatDay } from "@/domain/hr";
+import { requestDetailLine } from "@/domain/hr";
 import { formatMoney } from "@/lib/format";
 import { cancelRequestAction, decideRequestAction } from "@/server/actions/hr.actions";
 import { Decision, MiniAction } from "./decision";
@@ -9,7 +9,7 @@ import { Avatar, Empty, HrStatus, Panel } from "./ui";
 /** Shared list for Travel and Benefits: my requests, and requests waiting for me. */
 export async function RequestsView({ ctx, kind, form }: { ctx: HrContext; kind: RequestKind; form: React.ReactNode }) {
   const [mine, waiting] = await Promise.all([myRequests(ctx, kind), pendingRequests(ctx, kind)]);
-  const detail = (r: (typeof mine)[number]) => [r.amount ? formatMoney(r.amount, 2) : null, ...Object.entries(r.details).map(([k, v]) => `${k}: ${/^\d{4}-\d{2}-\d{2}$/.test(v) ? formatDay(v) : v}`)].filter(Boolean).join(" · ");
+  const detail = (r: (typeof mine)[number]) => [r.amount ? formatMoney(r.amount, 2) : null, ...requestDetailLine(r.details)].filter(Boolean).join(" · ");
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
       <div className="min-w-0 space-y-6">

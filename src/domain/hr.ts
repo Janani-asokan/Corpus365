@@ -121,3 +121,15 @@ export function formatDay(day: string | null | undefined, opts: Intl.DateTimeFor
 export function initials(name: string): string {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("") || "?";
 }
+
+/** Order in which request detail fields are shown. jsonb does not keep key order, so it is fixed here. */
+const DETAIL_ORDER = ["From", "To", "Departure", "Return", "Category", "Bill date"];
+
+/** One-line summary of a travel or benefit request's details, with dates in readable form. */
+export function requestDetailLine(details: Record<string, string>): string[] {
+  const rank = (k: string) => { const i = DETAIL_ORDER.indexOf(k); return i === -1 ? DETAIL_ORDER.length : i; };
+  return Object.entries(details)
+    .filter(([, v]) => v)
+    .sort(([a], [b]) => rank(a) - rank(b))
+    .map(([k, v]) => `${k}: ${isIsoDay(v) ? formatDay(v) : v}`);
+}

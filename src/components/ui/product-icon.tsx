@@ -11,6 +11,7 @@ import {
   Receipt,
   ScanBarcode,
   Tag,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -27,6 +28,7 @@ const icons: Record<string, LucideIcon> = {
   monitor: Monitor,
   "door-open": DoorOpen,
   laptop: Laptop,
+  users: UsersRound,
 };
 
 /** Illustrated product tile (device photos follow once suppliers are chosen). */

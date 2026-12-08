@@ -57,7 +57,7 @@ export default async function LeavePage({ searchParams }: { searchParams: Promis
               action={applyLeaveAction}
               submitLabel="Apply"
               fields={[
-                { name: "leaveTypeId", label: "Leave type", type: "select", options: balances.types.map((t) => ({ value: t.id, label: t.name })) },
+                { name: "leaveTypeId", label: "Leave type", type: "select", options: balances.types.map((t) => ({ value: t.id, label: t.name })), defaultValue: balances.types[0]?.id },
                 { name: "fromDate", label: "From", type: "date", defaultValue: today },
                 { name: "toDate", label: "To", type: "date", defaultValue: today },
                 { name: "reason", label: "Reason", type: "textarea", placeholder: "Family function in Chennai" },

@@ -4,7 +4,7 @@ import { approvableEmployeeIds } from "@/server/hr/org.service";
 import { leaveRequests, pendingRegularisations } from "@/server/hr/time-off.service";
 import { pendingTimesheets } from "@/server/hr/time.service";
 import { pendingRequests } from "@/server/hr/people.service";
-import { formatDay, formatMinutes } from "@/domain/hr";
+import { formatDay, formatMinutes, requestDetailLine } from "@/domain/hr";
 import { formatMoney } from "@/lib/format";
 import { decideLeaveAction, decideRegularisationAction, decideRequestAction, decideTimesheetAction } from "@/server/actions/hr.actions";
 import { Decision } from "@/components/hr/decision";
@@ -52,7 +52,7 @@ export default async function ApprovalsPage() {
         <Panel title={`Travel and benefit claims (${requests.length})`} padded={false}>
           <ul className="divide-y divide-line">
             {requests.map(({ request: r, employee }) => (
-              <Row key={r.id} name={employee} title={`${r.kind === "travel" ? "Travel" : "Claim"}: ${r.title}`} detail={[r.amount ? formatMoney(r.amount) : null, ...Object.entries(r.details).map(([k, v]) => `${k} ${v}`)].filter(Boolean).join(" · ")}>
+              <Row key={r.id} name={employee} title={`${r.kind === "travel" ? "Travel" : "Claim"}: ${r.title}`} detail={[r.amount ? formatMoney(r.amount) : null, ...requestDetailLine(r.details)].filter(Boolean).join(" · ")}>
                 <Decision action={decideRequestAction} id={r.id} />
               </Row>
             ))}
