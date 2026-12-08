@@ -54,7 +54,9 @@ export function NewMenu({ actions }: { actions: QuickAction[] }) {
   );
 }
 
-export function UserMenu({ name, email, roleLabel, avatarUrl }: { name: string; email: string; roleLabel: string; avatarUrl: string | null }) {
+export type MenuLink = { href: string; title: string; icon: React.ReactNode };
+
+export function UserMenu({ name, email, roleLabel, avatarUrl, links }: { name: string; email: string; roleLabel: string; avatarUrl: string | null; links?: MenuLink[] }) {
   const initials = name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
   return (
     <Popover
@@ -80,8 +82,10 @@ export function UserMenu({ name, email, roleLabel, avatarUrl }: { name: string; 
             <p className="mt-1 text-xs font-medium text-brand">{roleLabel}</p>
           </div>
           <div className="my-1 h-px bg-line" />
-          <MenuItem href="/settings" onSelect={close} icon={<Settings className="size-4" />} title="Settings" />
-          <MenuItem href="/marketplace" onSelect={close} icon={<Store className="size-4" />} title="Explore applications" />
+          {(links ?? [
+            { href: "/settings", title: "Settings", icon: <Settings className="size-4" /> },
+            { href: "/marketplace", title: "Explore applications", icon: <Store className="size-4" /> },
+          ]).map((l) => <MenuItem key={l.href} href={l.href} onSelect={close} icon={l.icon} title={l.title} />)}
           <form action={logoutAction}>
             <button type="submit" className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-ink hover:bg-paper">
               <LogOut className="size-4" aria-hidden /> Sign out

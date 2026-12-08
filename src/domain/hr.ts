@@ -80,7 +80,7 @@ export function shiftMinutes(start: string, end: string): number {
   return diff > 0 ? diff : diff + 24 * 60;
 }
 
-export type DayStatus = "present" | "absent" | "weekend" | "holiday" | "leave" | "upcoming";
+export type DayStatus = "present" | "absent" | "weekend" | "holiday" | "leave" | "upcoming" | "not_joined";
 
 /** How a day is shown on the attendance sheet. */
 export function dayStatus(input: {
@@ -90,8 +90,11 @@ export function dayStatus(input: {
   holiday: boolean;
   onLeave: boolean;
   checkedIn: boolean;
+  /** Date of joining: earlier days are not counted. */
+  joined?: string;
 }): DayStatus {
   if (input.checkedIn) return "present";
+  if (input.joined && input.day < input.joined) return "not_joined";
   if (input.holiday) return "holiday";
   if (input.weeklyOffs.includes(weekday(input.day))) return "weekend";
   if (input.onLeave) return "leave";

@@ -63,7 +63,7 @@ export async function screenRecordingAction(_prev: ActionState, form: FormData):
 }
 
 export interface SearchHit {
-  group: "Applications" | "Help articles" | "Go to" | "Orders" | "People";
+  group: string;
   title: string;
   subtitle?: string;
   href: string;
