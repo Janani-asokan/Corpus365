@@ -36,32 +36,31 @@ export function ProductCard({ product, showPreview = true }: { product: ProductW
           ) : (
             <AppPreview category={product.category} type={product.type} name={product.name} />
           )}
-          {product.status !== "live" && (
-            <div className="absolute top-3 right-3"><StatusBadge status={product.status} /></div>
-          )}
         </div>
       )}
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start gap-3">
+        <div className="flex min-h-[3.25rem] items-start gap-3">
           <AppLogo product={product} size="sm" />
-          <div className="min-w-0">
-            <h3 className="truncate text-base font-semibold text-ink">
+          <div className="min-w-0 flex-1">
+            <h3 className="line-clamp-2 text-[15px] leading-snug font-medium text-ink" title={product.name}>
               <Link href={`/marketplace/${product.slug}`} className="after:absolute after:inset-0 focus:outline-none">
                 {product.name}
               </Link>
             </h3>
-            <p className="flex items-center gap-1 truncate text-xs text-ink-muted">
+            <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-ink-muted">
               by {product.publisher.name}
               {product.publisher.verified && <BadgeCheck className="size-3.5 shrink-0 text-brand" aria-label="Verified publisher" />}
             </p>
           </div>
         </div>
-        <p className="mt-3 line-clamp-2 flex-1 text-sm text-ink-muted">{product.tagline}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-paper px-2.5 py-0.5 text-xs font-medium text-ink">{categoryName(product.category)}</span>
+        <p className="mt-3 line-clamp-2 min-h-[2.5rem] text-sm leading-5 text-ink-muted">{product.tagline}</p>
+        <div className="mt-3 flex h-6 items-center gap-2 overflow-hidden">
+          <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-xs font-medium text-ink">{categoryName(product.category)}</span>
+          {product.status !== "live" && <StatusBadge status={product.status} />}
           <RatingSummary average={product.rating.average} count={product.rating.count} />
         </div>
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-4">
+        <div aria-hidden className="min-h-4 flex-1" />
+        <div className="flex items-center justify-between gap-2 border-t border-line pt-4">
           <PriceLabel product={product} />
           <span className="inline-flex items-center gap-1 text-sm font-medium text-brand">
             View <ArrowUpRight className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
