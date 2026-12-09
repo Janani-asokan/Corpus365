@@ -1,0 +1,46 @@
+# Opens key pages of a deployed site in a real browser from the public internet
+# and fails on page errors or failed script/style loads. Run from the Actions tab.
+name: Browser smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Site URL, e.g. https://corpus365.com
+        required: true
+        default: https://corpus365.com
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install Playwright
+        run: npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Load pages
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          cat > smoke.cjs <<'JS'
+          const { chromium } = require("playwright");
+          const base = process.env.URL.replace(/\/$/, "");
+          const paths = ["/", "/marketplace", "/marketplace/corpus365-hr", "/categories", "/hardware", "/login", "/signup", "/hr"];
+          (async () => {
+            const browser = await chromium.launch();
+            let failed = 0;
+            for (const path of paths) {
+              const page = await browser.newPage();
+              const problems = [];
+              page.on("pageerror", (e) => problems.push(`page error: ${e.message.split("\n")[0]}`));
+              page.on("response", (r) => { const t = r.request().resourceType(); if (r.status() >= 400 && ["script", "stylesheet", "document", "image", "font"].includes(t)) problems.push(`${r.status()} ${t} ${r.url()}`); });
+              const res = await page.goto(base + path, { waitUntil: "networkidle" });
+              console.log(`${path} -> ${res.status()}${problems.length ? "" : " ok"}`);
+              for (const p of problems) console.log(`   ${p}`);
+              if (res.status() >= 400 || problems.length) failed++;
+              await page.close();
+            }
+            await browser.close();
+            process.exit(failed ? 1 : 0);
+          })();
+          JS
+          node smoke.cjs
