@@ -14,13 +14,3 @@ hr.{$PRIMARY_HOST} {
 	encode zstd gzip
 	reverse_proxy app:3000
 }
-
-# corpus360lite.com shows the same Corpus365 site (it does not redirect).
-# Needs DNS A records for corpus360lite.com and www.corpus360lite.com pointing at this server.
-corpus360lite.com {
-	encode zstd gzip
-	reverse_proxy app:3000
-}
-www.corpus360lite.com {
-	redir https://corpus360lite.com{uri} permanent
-}
