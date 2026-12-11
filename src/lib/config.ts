@@ -6,11 +6,19 @@ export const config = {
   supportEmail: process.env.SUPPORT_EMAIL ?? "support@corpus365.com",
 } as const;
 
-/** Corpus365 HR runs on its own host (hr.<main domain>), served by this same app. */
-export const hrUrl = (process.env.HR_URL ?? config.appUrl.replace(/:\/\/(www\.)?/, "://hr.")).replace(/\/$/, "");
+/**
+ * Corpus365 HR runs on its own host, served by this same app: HR_URL when set
+ * (for example its own domain), otherwise hr.<main domain>.
+ */
+export const hrUrl = (process.env.HR_URL || config.appUrl.replace(/:\/\/(www\.)?/, "://hr.")).replace(/\/$/, "");
 
+const hrHostname = new URL(hrUrl).host.toLowerCase().replace(/^www\./, "");
+
+/** True for the HR site's host (with or without www.) and for any hr.* host. */
 export function isHrHost(host: string | null | undefined): boolean {
-  return Boolean(host && host.toLowerCase().startsWith("hr."));
+  if (!host) return false;
+  const h = host.toLowerCase().replace(/^www\./, "");
+  return h === hrHostname || h.startsWith("hr.");
 }
 
 export const COOKIE = {
