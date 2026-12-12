@@ -1,8 +1,10 @@
 import Image from "next/image";
 import { ArrowRight, CalendarCheck2, CheckCircle2, Clock3, FileText, LogIn, Plane, Target, Timer, UserPlus, Users } from "lucide-react";
-import { hrUrl } from "@/lib/config";
 import { LinkButton } from "@/components/ui/button";
 import { Layer, Tilt3D } from "./tilt-3d";
+
+/** HR runs inside Corpus360 as the "HR & people" add-on. */
+const CORPUS360_URL = "https://corpus360lite.com";
 
 const FEATURES = [
   { Icon: Clock3, label: "Attendance and shifts" },
@@ -25,7 +27,7 @@ export function HrSpotlight() {
           <p className="inline-flex items-center gap-2 rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold text-brand">New · Built by Corpus365</p>
           <h2 className="section-title mt-5">Corpus365 HR. Your whole team, in one place.</h2>
           <p className="section-lead">
-            Check-ins, leave, timesheets, onboarding, performance and HR letters, with approvals that reach the right manager. Sign in with your Corpus365 account; no second password.
+            Check-ins, leave, timesheets, onboarding, performance and HR letters, with approvals that reach the right manager. Part of Corpus360: sign in at corpus360lite.com and switch on “HR & people”.
           </p>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {FEATURES.map(({ Icon, label }) => (
@@ -36,8 +38,8 @@ export function HrSpotlight() {
             ))}
           </ul>
           <div className="mt-9 flex flex-wrap gap-3">
-            <LinkButton href={`${hrUrl}/`} size="lg">Open Corpus365 HR <ArrowRight className="size-4" aria-hidden /></LinkButton>
-            <LinkButton href="/marketplace/corpus365-hr" variant="secondary" size="lg">Plans and details</LinkButton>
+            <LinkButton href={CORPUS360_URL} size="lg">Open Corpus365 HR <ArrowRight className="size-4" aria-hidden /></LinkButton>
+            <LinkButton href="/marketplace/corpus365-hr" variant="secondary" size="lg">Details</LinkButton>
           </div>
         </div>
 
