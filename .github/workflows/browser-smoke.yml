@@ -1,5 +1,7 @@
 # Opens key pages of a deployed site in a real browser from the public internet
 # and fails on page errors or failed script/style loads. Run from the Actions tab.
+# Optional: `paths` picks the pages; `expect_js` is text that must appear in the site's
+# JavaScript (the loaded scripts and the chunks they import), to confirm a release is live.
 name: Browser smoke test
 
 on:
@@ -9,6 +11,14 @@ on:
         description: Site URL, e.g. https://corpus365.com
         required: true
         default: https://corpus365.com
+      paths:
+        description: Comma-separated pages to open (blank = the Corpus365 defaults)
+        required: false
+        default: ''
+      expect_js:
+        description: Text that must appear in the site's JavaScript (optional)
+        required: false
+        default: ''
 
 jobs:
   browser:
@@ -20,24 +30,51 @@ jobs:
       - name: Load pages
         env:
           URL: ${{ inputs.url }}
+          PATHS: ${{ inputs.paths }}
+          EXPECT_JS: ${{ inputs.expect_js }}
         run: |
           cat > smoke.cjs <<'JS'
           const { chromium } = require("playwright");
           const base = process.env.URL.replace(/\/$/, "");
-          const paths = ["/", "/marketplace", "/marketplace/corpus365-hr", "/categories", "/hardware", "/login", "/signup", "/hr"];
+          const defaults = ["/", "/marketplace", "/marketplace/corpus365-hr", "/categories", "/hardware", "/login", "/signup", "/hr"];
+          const paths = (process.env.PATHS || "").split(",").map((p) => p.trim()).filter(Boolean);
+          const expect = process.env.EXPECT_JS || "";
           (async () => {
             const browser = await chromium.launch();
             let failed = 0;
-            for (const path of paths) {
+            const scripts = new Set();
+            for (const path of paths.length ? paths : defaults) {
               const page = await browser.newPage();
               const problems = [];
               page.on("pageerror", (e) => problems.push(`page error: ${e.message.split("\n")[0]}`));
-              page.on("response", (r) => { const t = r.request().resourceType(); if (r.status() >= 400 && ["script", "stylesheet", "document", "image", "font"].includes(t)) problems.push(`${r.status()} ${t} ${r.url()}`); });
+              page.on("response", (r) => {
+                const t = r.request().resourceType();
+                if (r.status() >= 400 && ["script", "stylesheet", "document", "image", "font"].includes(t)) problems.push(`${r.status()} ${t} ${r.url()}`);
+                else if (t === "script" && r.ok()) scripts.add(r.url());
+              });
               const res = await page.goto(base + path, { waitUntil: "networkidle" });
               console.log(`${path} -> ${res.status()}${problems.length ? "" : " ok"}`);
               for (const p of problems) console.log(`   ${p}`);
               if (res.status() >= 400 || problems.length) failed++;
               await page.close();
+            }
+            if (expect) {
+              // Follow the chunks the loaded scripts import (lazy pages are not loaded until opened).
+              const queue = [...scripts];
+              const seen = new Set(queue);
+              let found = null;
+              while (queue.length && !found && seen.size < 400) {
+                const url = queue.shift();
+                const r = await fetch(url).catch(() => null);
+                const body = r && r.ok ? await r.text() : "";
+                if (body.includes(expect)) { found = url; break; }
+                for (const m of body.matchAll(/["'`]((?:\.{1,2}\/|\/)[\w./-]+\.js)["'`]/g)) {
+                  const next = new URL(m[1], url).href;
+                  if (next.startsWith(base) && !seen.has(next)) { seen.add(next); queue.push(next); }
+                }
+              }
+              console.log(found ? `expected text found in ${found}` : `expected text NOT found in ${seen.size} scripts: ${expect}`);
+              if (!found) failed++;
             }
             await browser.close();
             process.exit(failed ? 1 : 0);
