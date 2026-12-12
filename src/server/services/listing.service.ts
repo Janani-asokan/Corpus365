@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, max, ne } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, max, ne } from "drizzle-orm";
 import { db, type Tx } from "@/server/db/client";
 import { first, single } from "@/server/db/query";
 import { appReleases, developerProfiles, plans, productScreenshots, products, users, type Product } from "@/server/db/schema";
@@ -41,7 +41,7 @@ export async function getListingForEditor(viewer: { id: string; role: string }, 
   if (!product) return null;
   if (viewer.role !== "admin" && product.developerId !== viewer.id) return null;
   const [productPlans, screenshots, releases] = await Promise.all([
-    db.select().from(plans).where(eq(plans.productId, product.id)),
+    db.select().from(plans).where(and(eq(plans.productId, product.id), isNull(plans.archivedAt))),
     db.select().from(productScreenshots).where(eq(productScreenshots.productId, product.id)).orderBy(asc(productScreenshots.position), asc(productScreenshots.createdAt)),
     db.select().from(appReleases).where(eq(appReleases.productId, product.id)).orderBy(desc(appReleases.releasedAt)),
   ]);
@@ -89,17 +89,16 @@ async function syncPlans(tx: Tx, productId: string, prices: Record<BillingInterv
   for (const interval of ["month", "year"] as const) {
     const price = prices[interval];
     if (price === null) {
-      // Plans referenced by past orders cannot be deleted; the FK would refuse.
-      // Such a listing keeps its plan; developers can change the price instead.
-      await tx.delete(plans).where(and(eq(plans.productId, productId), eq(plans.interval, interval))).catch(() => {
-        throw new UserFacingError(`The ${interval === "month" ? "monthly" : "yearly"} plan already has customers, so it can't be removed. Change its price instead.`);
-      });
+      // Removing a price retires the plan: it is no longer shown or sold, and is kept for the orders and
+      // subscriptions that refer to it (those keep renewing).
+      await tx.update(plans).set({ archivedAt: new Date() }).where(and(eq(plans.productId, productId), eq(plans.interval, interval), isNull(plans.archivedAt)));
       continue;
     }
+    // Setting a price puts a retired plan back on sale.
     await tx
       .insert(plans)
       .values({ productId, interval, price, name: interval === "month" ? "Monthly" : "Yearly" })
-      .onConflictDoUpdate({ target: [plans.productId, plans.interval], set: { price } });
+      .onConflictDoUpdate({ target: [plans.productId, plans.interval], set: { price, archivedAt: null } });
   }
 }
 
@@ -241,7 +240,7 @@ export async function submitForReview(developerId: string, productId: string): P
     const product = await ownedListing(tx, developerId, productId);
     const [shots, productPlans] = await Promise.all([
       first(tx.select({ n: count() }).from(productScreenshots).where(eq(productScreenshots.productId, product.id))),
-      tx.select({ id: plans.id }).from(plans).where(eq(plans.productId, product.id)),
+      tx.select({ id: plans.id }).from(plans).where(and(eq(plans.productId, product.id), isNull(plans.archivedAt))),
     ]);
     const problems = submissionProblems({ ...product, screenshotCount: shots?.n ?? 0, hasPricing: productPlans.length > 0 });
     if (problems.length) throw new UserFacingError(`Before submitting: ${problems.join(" ")}`);

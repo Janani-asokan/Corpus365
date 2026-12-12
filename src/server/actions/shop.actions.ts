@@ -27,7 +27,7 @@ export async function addToCartAction(_prev: ActionState, form: FormData): Promi
 
   const isApp = product.type === "app";
   const plan = parsed.data.planId ? await getPlan(parsed.data.planId) : null;
-  if (isApp && plan?.productId !== product.id) return { ok: false, message: "Choose a plan first." };
+  if (isApp && (plan?.productId !== product.id || plan.archivedAt)) return { ok: false, message: "Choose a plan first." };
 
   const lines = addLine(
     await readCartLines(),

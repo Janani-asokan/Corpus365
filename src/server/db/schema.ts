@@ -289,6 +289,8 @@ export const plans = pgTable(
     price: money("price").notNull(),
     currency: currency(),
     createdAt: createdAt(),
+    /** A retired plan is no longer sold or shown; existing subscriptions on it keep renewing. */
+    archivedAt: tstz("archived_at"),
   },
   (t) => [
     unique("plans_product_interval_key").on(t.productId, t.interval),

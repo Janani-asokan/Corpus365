@@ -1,4 +1,4 @@
-import { and, arrayContains, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, arrayContains, asc, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { db, type Executor } from "@/server/db/client";
 import { first } from "@/server/db/query";
 import {
@@ -130,7 +130,7 @@ async function enrich(rows: Product[]): Promise<ProductWithPlans[]> {
   const developerIds = [...new Set(rows.map((p) => p.developerId).filter((v): v is string => Boolean(v)))];
 
   const [allPlans, publishers, ratings, shots] = await Promise.all([
-    db.select().from(plans).where(inArray(plans.productId, ids)).orderBy(asc(plans.price)),
+    db.select().from(plans).where(and(inArray(plans.productId, ids), isNull(plans.archivedAt))).orderBy(asc(plans.price)),
     developerIds.length ? db.select().from(developerProfiles).where(inArray(developerProfiles.userId, developerIds)) : Promise.resolve([]),
     db
       .select({

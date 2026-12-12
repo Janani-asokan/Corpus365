@@ -142,3 +142,20 @@ describe("engagement", () => {
     expect(stats.trials).toBe(1);
   });
 });
+
+describe("plan prices in the editor", () => {
+  it("clearing a price retires that plan (kept for its customers); setting it again puts it back on sale", async () => {
+    const draft = await listings.createListing(dev.id, input({ name: "Plan Switcher" }));
+    const plansOf = () => db.select().from(t.plans).where(eq(t.plans.productId, draft.id));
+    const monthly = (await plansOf()).find((p) => p.interval === "month")!;
+    const buyer = await single(db.insert(t.users).values({ email: "plan-buyer@example.com", name: "B", role: "client", passwordHash: "x" }).returning());
+    await db.insert(t.subscriptions).values({ userId: buyer.id, productId: draft.id, planId: monthly.id, status: "active", licenseKey: "LIC-PLAN-1", currentPeriodStart: new Date(), currentPeriodEnd: new Date(Date.now() + 864e5) });
+
+    await listings.updateListing(dev.id, draft.id, input({ name: "Plan Switcher", monthlyPrice: null }));
+    expect((await plansOf()).find((p) => p.id === monthly.id)?.archivedAt).toBeInstanceOf(Date);
+    expect((await listings.getListingForEditor(dev, draft.id))!.plans.map((p) => p.interval)).toEqual(["year"]);
+
+    await listings.updateListing(dev.id, draft.id, input({ name: "Plan Switcher", monthlyPrice: 89_900 }));
+    expect((await plansOf()).find((p) => p.id === monthly.id)).toMatchObject({ archivedAt: null, price: 89_900 });
+  });
+});

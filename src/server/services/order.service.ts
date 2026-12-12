@@ -70,7 +70,8 @@ export async function priceRetailLines(lines: readonly CartLine[]): Promise<Pric
     if (!product || product.status !== "live" || product.listingStatus !== "published") continue;
 
     if (product.type === "app") {
-      const plan = planRows.find((p) => p.id === line.planId && p.productId === product.id);
+      // Retired plans are no longer sold (renewals of existing subscriptions are billed separately).
+      const plan = planRows.find((p) => p.id === line.planId && p.productId === product.id && !p.archivedAt);
       if (!plan) continue;
       priced.push({ product, plan, quantity: 1, unitPrice: plan.price, lineTotal: plan.price, description: `${product.name} · ${plan.name}` });
     } else if (product.unitPrice) {
