@@ -28,12 +28,14 @@ for attempt in 1 2 3; do
   echo "migration attempt $attempt failed; retrying"; sleep 5
 done
 $COMPOSE up -d --remove-orphans
-# Caddy reads its config only at start: reload it when the Caddyfile changed.
-CADDY_HASH_FILE=/opt/corpus365/.caddyfile-hash
+# Caddy reads its config only at start. The Caddyfile is a single-file bind mount,
+# and git replaces the file on update, so a running container keeps the old copy
+# (a plain reload re-reads the stale file). Recreate the container instead; its
+# certificates live in the caddy_data volume and are kept.
+CADDY_HASH_FILE=/opt/corpus365/.caddyfile-hash-v2
 CADDY_HASH=$(sha256sum deploy/droplet/Caddyfile | cut -d' ' -f1)
 if [[ ! -f "$CADDY_HASH_FILE" || "$(cat "$CADDY_HASH_FILE")" != "$CADDY_HASH" ]]; then
-  $COMPOSE exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile || $COMPOSE restart caddy
-  echo "$CADDY_HASH" > "$CADDY_HASH_FILE"
+  $COMPOSE up -d --no-deps --force-recreate caddy && echo "$CADDY_HASH" > "$CADDY_HASH_FILE"
 fi
 docker image prune -f >/dev/null
 echo "$TARGET" > "$DEPLOYED_FILE"
