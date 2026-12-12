@@ -8,13 +8,16 @@ import { ServiceIcon } from "@/components/hr/service-icon";
 
 export const metadata: Metadata = {
   title: { absolute: "Corpus365 HR: people management for Indian businesses" },
-  description: "Attendance, leave, time tracking, onboarding, performance and HR letters in one place. Part of Corpus365.",
+  description: "Attendance, leave, time tracking, onboarding, performance and HR letters in one place. Now part of Corpus360.",
   alternates: { canonical: `${hrUrl}/` },
 };
 
+/** New teams start HR on Corpus360, where it is the "HR & people" add-on. */
+const CORPUS360 = "https://corpus360lite.com";
+
 const STEPS = [
-  { title: "Create your organisation", body: "Sign in with your Corpus365 account, name your company and choose your weekly offs." },
-  { title: "Add your people", body: "Add employees with their email, department, manager and shift. They get an invitation email." },
+  { title: "Start on Corpus360", body: "Sign up or sign in at corpus360lite.com and switch on “HR & people” in Settings → Features." },
+  { title: "Add your people", body: "Add staff logins, then give each person a department, designation and reporting manager." },
   { title: "Run HR every day", body: "Your team checks in, applies for leave and logs time; managers approve from one inbox." },
 ];
 
@@ -31,7 +34,7 @@ function ProductPreview() {
       <div className="relative origin-left rotate-x-[8deg] -rotate-y-[14deg] overflow-hidden rounded-2xl border border-white/15 bg-white shadow-[0_40px_80px_-20px_rgba(0,0,0,0.55)] transition-transform duration-700 hover:rotate-x-0 hover:rotate-y-0">
         <div className="flex h-10 items-center gap-2 border-b border-line bg-paper px-4">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
-          <span className="ml-3 truncate text-[11px] text-ink-muted">hr.corpus365.com/hr/attendance</span>
+          <span className="ml-3 truncate text-[11px] text-ink-muted">corpus360lite.com/app/hr</span>
         </div>
         <div className="flex">
           <div className="hidden w-14 shrink-0 flex-col items-center gap-3 bg-[#10243f] py-4 sm:flex">
@@ -69,8 +72,9 @@ function ProductPreview() {
 }
 
 export default async function HrLandingPage() {
-  const { user, ctx } = await currentHrUser();
-  const primary = ctx ? { href: "/hr/home", label: `Open ${ctx.org.name}` } : { href: "/hr/setup", label: user ? "Set up your organisation" : "Get started free" };
+  const { ctx } = await currentHrUser();
+  // Teams already running HR here keep their workspace; everyone else starts on Corpus360.
+  const primary = ctx ? { href: "/hr/home", label: `Open ${ctx.org.name}` } : { href: `${CORPUS360}/signup`, label: "Get started on Corpus360" };
   return (
     <div className="min-h-dvh bg-white">
       <header className="absolute inset-x-0 top-0 z-20">
@@ -81,8 +85,8 @@ export default async function HrLandingPage() {
           </Link>
           <nav className="flex items-center gap-1 text-sm font-medium sm:gap-3">
             <a href="#features" className="hidden rounded-lg px-3 py-2 text-white/80 hover:text-white sm:block">Features</a>
-            <a href={`${config.appUrl}/marketplace/corpus365-hr`} className="hidden rounded-lg px-3 py-2 text-white/80 hover:text-white sm:block">Pricing</a>
-            {!user && <Link href="/hr/home" className="rounded-lg px-3 py-2 text-white/90 hover:text-white">Sign in</Link>}
+            <a href={`${CORPUS360}/pricing`} className="hidden rounded-lg px-3 py-2 text-white/80 hover:text-white sm:block">Pricing</a>
+            {!ctx && <a href={`${CORPUS360}/login`} className="rounded-lg px-3 py-2 text-white/90 hover:text-white">Sign in</a>}
             <Link href={primary.href} className="rounded-lg bg-white px-4 py-2 text-ink hover:bg-white/90">{ctx ? "Open HR" : "Get started"}</Link>
           </nav>
         </div>
@@ -147,7 +151,7 @@ export default async function HrLandingPage() {
               {[
                 { Icon: ShieldCheck, title: "Role-based access", body: "Employees see their own data, managers their team, HR everything." },
                 { Icon: Smartphone, title: "Mobile friendly", body: "Check in, apply for leave and approve requests from a phone." },
-                { Icon: Zap, title: "Connected to Corpus365", body: "One account for the marketplace, billing, support and HR." },
+                { Icon: Zap, title: "Part of Corpus360", body: "Billing, stock, attendance and HR in one Corpus360 account." },
               ].map(({ Icon, title, body }) => (
                 <div key={title} className="flex gap-3">
                   <Icon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
@@ -162,7 +166,7 @@ export default async function HrLandingPage() {
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
             <div className="rounded-2xl bg-[linear-gradient(120deg,#10243f,#15966a)] px-6 py-12 text-center text-white sm:px-12">
               <h2 className="text-3xl font-bold text-white">Bring your team on board today</h2>
-              <p className="mx-auto mt-3 max-w-xl text-white/80">Create your organisation with your existing Corpus365 account.</p>
+              <p className="mx-auto mt-3 max-w-xl text-white/80">{ctx ? "Your team’s HR is one click away." : "Start on Corpus360 and switch on “HR & people”."}</p>
               <Link href={primary.href} className="mt-7 inline-flex h-12 items-center gap-2 rounded-lg bg-white px-6 font-medium text-ink hover:bg-white/90">{primary.label}<ArrowRight className="size-4" aria-hidden /></Link>
             </div>
           </div>
@@ -173,6 +177,7 @@ export default async function HrLandingPage() {
         <div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-4 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} Corpus365. Corpus365 HR is a Corpus365 product.</p>
           <nav className="flex gap-5">
+            <Link href="/hr/home" className="hover:text-ink">Existing Corpus365 HR workspace</Link>
             <a href={config.appUrl} className="hover:text-ink">Corpus365 marketplace</a>
             <a href={`${config.appUrl}/legal/privacy`} className="hover:text-ink">Privacy</a>
             <a href={`${config.appUrl}/contact`} className="hover:text-ink">Contact</a>
