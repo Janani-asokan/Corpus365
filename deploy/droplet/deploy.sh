@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Deploys the latest `main` if it changed (or always with --force):
 # pull → build → migrate + bootstrap → restart. Safe to run from cron.
+# The run that pulls a change to this script still executes the old copy;
+# the new steps take effect from the following deploy.
 set -euo pipefail
 cd /opt/corpus365
 exec 9>/var/lock/corpus365-deploy.lock
