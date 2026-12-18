@@ -6,9 +6,10 @@ import { Field, Input } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage } from "@/components/ui/form-message";
 import { sendPhoneLinkAction, verifyPhoneLinkAction } from "@/server/actions/auth.actions";
+import { OtpChannelButtons } from "./otp-channel-buttons";
 
 /** Adds (or changes) the mobile number used for OTP sign-in. */
-export function PhoneLinkForm({ current }: { current: string | null }) {
+export function PhoneLinkForm({ current, sms = true, whatsapp = true }: { current: string | null; sms?: boolean; whatsapp?: boolean }) {
   const [sendState, send] = useFormAction(sendPhoneLinkAction);
   const [verifyState, verify] = useFormAction(verifyPhoneLinkAction);
   const [editing, setEditing] = useState(!current);
@@ -28,6 +29,7 @@ export function PhoneLinkForm({ current }: { current: string | null }) {
       <Form state={verifyState} action={verify} className="max-w-sm space-y-3">
         <p className="text-sm text-ink">{sendState.message}</p>
         <input type="hidden" name="phone" value={sendState.data?.phone ?? ""} />
+        <input type="hidden" name="channel" value={sendState.data?.channel ?? "sms"} />
         <Field label="6-digit code" name="code" errors={verifyState.fieldErrors?.code}>
           {(p) => <Input {...p} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required autoFocus className="tracking-[0.4em]" />}
         </Field>
@@ -38,11 +40,11 @@ export function PhoneLinkForm({ current }: { current: string | null }) {
   }
 
   return (
-    <Form state={sendState} action={send} className="flex max-w-md flex-wrap items-end gap-3">
-      <Field label="Mobile number" name="phone" errors={sendState.fieldErrors?.phone} className="min-w-56 flex-1">
+    <Form state={sendState} action={send} className="max-w-md space-y-3">
+      <Field label="Mobile number" name="phone" errors={sendState.fieldErrors?.phone}>
         {(p) => <Input {...p} type="tel" inputMode="tel" autoComplete="tel" placeholder="98470 12345" required />}
       </Field>
-      <SubmitButton pendingLabel="Sending…">Send OTP</SubmitButton>
+      <OtpChannelButtons sms={sms} whatsapp={whatsapp} size="md" />
       <div className="w-full"><FormMessage state={sendState} /></div>
     </Form>
   );

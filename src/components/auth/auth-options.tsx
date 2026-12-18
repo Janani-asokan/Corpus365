@@ -15,6 +15,8 @@ export function AuthOptions({
   initial = "email",
   google = true,
   mobile = true,
+  sms = true,
+  whatsapp = true,
 }: {
   emailForm: ReactNode;
   next?: string;
@@ -24,6 +26,9 @@ export function AuthOptions({
   google?: boolean;
   /** Hidden until an SMS provider is set up in Admin → Integrations. */
   mobile?: boolean;
+  /** Which mobile channels are set up. */
+  sms?: boolean;
+  whatsapp?: boolean;
 }) {
   const [picked, setMethod] = useState<Method>(initial);
   const method: Method = mobile ? picked : "email";
@@ -67,13 +72,13 @@ export function AuthOptions({
             onClick={() => setMethod("mobile")}
             icon={<Smartphone className="size-4" aria-hidden />}
           >
-            Mobile OTP
+            {whatsapp && !sms ? "WhatsApp OTP" : whatsapp ? "Mobile / WhatsApp" : "Mobile OTP"}
           </Tab>
         </div>
       )}
 
       <div role="tabpanel">
-        {method === "email" ? emailForm : <PhoneOtpForm next={next} />}
+        {method === "email" ? emailForm : <PhoneOtpForm next={next} sms={sms} whatsapp={whatsapp} />}
       </div>
     </div>
   );

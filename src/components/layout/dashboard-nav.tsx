@@ -25,6 +25,7 @@ import {
   Users,
   Wallet,
   Plug,
+  UserCog,
   Inbox,
   Boxes,
 } from "lucide-react";
@@ -37,6 +38,7 @@ const ICONS = {
   orders: Receipt,
   settings: Settings,
   integrations: Plug,
+  users: UserCog,
   clients: Users,
   earnings: Wallet,
   bulk: Package,

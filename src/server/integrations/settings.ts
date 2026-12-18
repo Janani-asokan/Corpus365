@@ -16,6 +16,14 @@ export type SmsSettings =
   | { provider: "msg91"; authKey: string; templateId: string }
   | { provider: "twilio"; accountSid: string; authToken: string; from: string };
 
+/**
+ * WhatsApp OTP. Meta's WhatsApp Cloud API sends an approved "authentication"
+ * template; Twilio sends an approved Content template (ContentSid).
+ */
+export type WhatsAppSettings =
+  | { provider: "meta"; phoneNumberId: string; accessToken: string; templateName: string; language: string }
+  | { provider: "twilio"; accountSid: string; authToken: string; from: string; contentSid: string };
+
 export interface GoogleSettings {
   clientId: string;
   clientSecret: string;
@@ -24,6 +32,7 @@ export interface GoogleSettings {
 interface SettingsMap {
   email: EmailSettings;
   sms: SmsSettings;
+  whatsapp: WhatsAppSettings;
   google: GoogleSettings;
 }
 export type IntegrationKey = keyof SettingsMap;
@@ -75,9 +84,12 @@ export function clearIntegrationCache(): void {
 }
 
 /** Sign-in methods that are set up, so the sign-in pages only show working options. */
-export async function signInMethods(): Promise<{ google: boolean; mobile: boolean }> {
-  const [google, sms] = await Promise.all([googleSettings(), getIntegration("sms")]);
-  return { google: Boolean(google), mobile: Boolean(sms) || process.env.NODE_ENV !== "production" };
+export async function signInMethods(): Promise<{ google: boolean; mobile: boolean; sms: boolean; whatsapp: boolean }> {
+  const dev = process.env.NODE_ENV !== "production";
+  const [google, sms, whatsapp] = await Promise.all([googleSettings(), getIntegration("sms"), getIntegration("whatsapp")]);
+  const smsOn = Boolean(sms) || dev;
+  const whatsappOn = Boolean(whatsapp) || dev;
+  return { google: Boolean(google), mobile: smsOn || whatsappOn, sms: smsOn, whatsapp: whatsappOn };
 }
 
 /** "Google, your email, or your mobile number" for the methods that are set up. */

@@ -12,6 +12,8 @@ import {
   saveSmsIntegrationAction,
   testEmailAction,
   testSmsAction,
+  saveWhatsAppIntegrationAction,
+  testWhatsAppAction,
 } from "@/server/actions/integration.actions";
 import { initialActionState } from "@/lib/validation";
 
@@ -143,5 +145,84 @@ function Code({ value }: { value: string }) {
     <span className="inline-flex items-center gap-1 rounded bg-paper px-1.5 py-0.5 font-mono text-xs text-ink">
       {value} <CopyButton value={value} />
     </span>
+  );
+}
+
+export type SavedWhatsApp =
+  | { provider: "meta"; phoneNumberId: string; templateName: string; language: string; keyHint: string }
+  | { provider: "twilio"; accountSid: string; from: string; contentSid: string; keyHint: string };
+
+export function WhatsAppIntegrationForm({ saved }: { saved: SavedWhatsApp | null }) {
+  const [state, action] = useFormAction(saveWhatsAppIntegrationAction);
+  const [testState, test] = useFormAction(testWhatsAppAction);
+  const [provider, setProvider] = useState<"meta" | "twilio">(saved?.provider ?? "meta");
+  const e = state.fieldErrors ?? {};
+  const keep = saved?.provider === provider;
+  const meta = saved?.provider === "meta" ? saved : null;
+  const twilio = saved?.provider === "twilio" ? saved : null;
+  return (
+    <div className="space-y-4">
+      {provider === "meta" ? (
+        <ol className="list-decimal space-y-1 pl-5 text-sm text-ink-muted">
+          <li>Meta for Developers → your app → WhatsApp → API setup: copy the <span className="font-medium text-ink">Phone number ID</span>.</li>
+          <li>Business settings → System users: create a <span className="font-medium text-ink">permanent access token</span> with whatsapp_business_messaging.</li>
+          <li>WhatsApp Manager → Message templates: create an <span className="font-medium text-ink">Authentication</span> template with a “Copy code” button and wait for approval.</li>
+        </ol>
+      ) : (
+        <p className="text-sm text-ink-muted">Twilio Console → Messaging → Content template builder: create an approved WhatsApp authentication template whose code variable is {"{{1}}"}, then copy its Content SID (HX…).</p>
+      )}
+      <Form state={state} action={action} className="space-y-4">
+        <Field label="Provider" name="provider" errors={e.provider}>
+          {(p) => (
+            <Select {...p} value={provider} onChange={(ev) => setProvider(ev.target.value as "meta" | "twilio")}>
+              <option value="meta">Meta WhatsApp Cloud API</option>
+              <option value="twilio">Twilio WhatsApp</option>
+            </Select>
+          )}
+        </Field>
+        {provider === "meta" ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Phone number ID" name="phoneNumberId" errors={e.phoneNumberId}>
+              {(p) => <Input {...p} defaultValue={meta?.phoneNumberId ?? ""} inputMode="numeric" required />}
+            </Field>
+            <Field label="Access token" name="accessToken" errors={e.accessToken} hint={keep ? `${KEEP} (${saved!.keyHint})` : "Permanent system-user token."}>
+              {(p) => <Input {...p} type="password" autoComplete="off" required={!keep} />}
+            </Field>
+            <Field label="Template name" name="templateName" errors={e.templateName} hint="The approved authentication template.">
+              {(p) => <Input {...p} defaultValue={meta?.templateName ?? ""} placeholder="corpus365_otp" required />}
+            </Field>
+            <Field label="Template language" name="language" errors={e.language}>
+              {(p) => <Input {...p} defaultValue={meta?.language ?? "en"} placeholder="en" required />}
+            </Field>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Account SID" name="accountSid" errors={e.accountSid}>
+              {(p) => <Input {...p} defaultValue={twilio?.accountSid ?? ""} required />}
+            </Field>
+            <Field label="Auth token" name="authToken" errors={e.authToken} hint={keep ? `${KEEP} (${saved!.keyHint})` : undefined}>
+              {(p) => <Input {...p} type="password" autoComplete="off" required={!keep} />}
+            </Field>
+            <Field label="WhatsApp sender number" name="from" errors={e.from}>
+              {(p) => <Input {...p} defaultValue={twilio?.from ?? ""} placeholder="+14155238886" required />}
+            </Field>
+            <Field label="Content SID" name="contentSid" errors={e.contentSid}>
+              {(p) => <Input {...p} defaultValue={twilio?.contentSid ?? ""} placeholder="HX…" required />}
+            </Field>
+          </div>
+        )}
+        <FormMessage state={state} />
+        <SubmitButton pendingLabel="Saving…">Save WhatsApp settings</SubmitButton>
+      </Form>
+      {saved && (
+        <Form state={testState} action={test} className="flex flex-wrap items-end gap-3 border-t border-line pt-4">
+          <Field label="Send a test code to" name="phone" errors={testState.fieldErrors?.phone} className="min-w-56">
+            {(p) => <Input {...p} type="tel" placeholder="98470 12345" required />}
+          </Field>
+          <SubmitButton variant="secondary" pendingLabel="Sending…">Send test WhatsApp</SubmitButton>
+          <div className="w-full"><FormMessage state={testState} /></div>
+        </Form>
+      )}
+    </div>
   );
 }

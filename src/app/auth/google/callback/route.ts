@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
     const referral = await readReferralCode();
     const partner = referral ? await findApprovedPartnerByCode(referral) : null;
     const { user, created } = await signInWithGoogle(profile, partner?.userId ?? null);
-    await createSession(user.id);
+    await createSession(user.id, "google");
     const destination = created ? "/account?welcome=1" : safeNextPath(pending.next, HOME_FOR_ROLE[user.role]);
     const response = NextResponse.redirect(new URL(destination, config.appUrl));
     response.cookies.delete({ name: COOKIE.oauth, path: "/auth/google" });

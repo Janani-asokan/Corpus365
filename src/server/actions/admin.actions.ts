@@ -15,7 +15,8 @@ import { audit } from "@/server/services/audit.service";
 import { db } from "@/server/db/client";
 import { PRODUCT_STATUSES, QUOTE_STATUSES } from "@/domain/constants";
 import { formatMoney } from "@/domain/money";
-import { formToObject, type ActionState } from "@/lib/validation";
+import { email as emailField, fieldErrorsOf, formToObject, password as passwordField, type ActionState } from "@/lib/validation";
+import { createAdmin } from "@/server/services/admin-users.service";
 import { attempt } from "./helpers";
 
 const requireAdmin = () => requireUser(["admin"]);
@@ -136,4 +137,15 @@ export async function setReviewHiddenAction(form: FormData): Promise<void> {
   await setReviewHidden(reviewId, hidden);
   await audit(db, { actorId: admin.id, action: hidden ? "review.hidden" : "review.shown", entityId: reviewId });
   revalidatePath("/", "layout");
+}
+
+const newAdminSchema = z.object({ name: z.string().trim().min(2, "Enter a name.").max(80), email: emailField, password: passwordField });
+
+export async function createAdminAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const parsed = newAdminSchema.safeParse(formToObject(form));
+  if (!parsed.success) return fieldErrorsOf(parsed.error);
+  const result = await attempt(() => createAdmin(admin.id, parsed.data), `Admin account created for ${parsed.data.email}. They can sign in now with that email and password, or with Google using the same email.`);
+  if (result.ok) revalidatePath("/admin/users");
+  return result;
 }

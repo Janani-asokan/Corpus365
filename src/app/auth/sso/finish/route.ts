@@ -14,6 +14,6 @@ export async function GET(request: NextRequest) {
     return response;
   };
   if (!userId) return to("/hr?signin=expired");
-  await createSession(userId);
+  await createSession(userId, "sso");
   return to(target);
 }

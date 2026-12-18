@@ -130,9 +130,23 @@ export const sessions = pgTable(
     id: text("id").primaryKey(),
     userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     expiresAt: tstz("expires_at").notNull(),
+    /** How this session signed in: password, google, sms, whatsapp, signup or sso. */
+    method: text("method"),
     createdAt: createdAt(),
   },
   (t) => [index("sessions_user_idx").on(t.userId), index("sessions_expires_idx").on(t.expiresAt)],
+);
+
+/** One row per successful sign-in, kept after sign-out so admins can see who signed in and how. */
+export const signInEvents = pgTable(
+  "sign_in_events",
+  {
+    id: id(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    method: text("method").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sign_in_events_created_idx").on(t.createdAt), index("sign_in_events_user_idx").on(t.userId, t.createdAt)],
 );
 
 export const passwordResetTokens = pgTable(

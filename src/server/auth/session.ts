@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { eq, lt } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { first } from "@/server/db/query";
-import { sessions, users, type User } from "@/server/db/schema";
+import { sessions, signInEvents, users, type User } from "@/server/db/schema";
 import { COOKIE, config } from "@/lib/config";
 import { secureToken, sha256 } from "@/lib/random";
 
@@ -16,10 +16,13 @@ const DAY = 86_400_000;
  * stores only its SHA-256, so a leaked database cannot be replayed as cookies.
  * Sessions can be revoked server-side (logout, password change).
  */
-export async function createSession(userId: string): Promise<void> {
+export type SignInMethod = "password" | "google" | "sms" | "whatsapp" | "signup" | "sso";
+
+export async function createSession(userId: string, method: SignInMethod = "password"): Promise<void> {
   const token = secureToken();
   const expiresAt = new Date(Date.now() + SESSION_DAYS * DAY);
-  await db.insert(sessions).values({ id: sha256(token), userId, expiresAt });
+  await db.insert(sessions).values({ id: sha256(token), userId, expiresAt, method });
+  await db.insert(signInEvents).values({ userId, method });
   await db.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, userId));
   await setSessionCookie(token, expiresAt);
 }

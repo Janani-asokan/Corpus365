@@ -7,12 +7,13 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { FormMessage } from "@/components/ui/form-message";
 import { completePhoneSignupAction, sendPhoneOtpAction, verifyPhoneOtpAction } from "@/server/actions/auth.actions";
 import type { ActionState } from "@/lib/validation";
+import { OtpChannelButtons } from "./otp-channel-buttons";
 
 /**
  * Mobile OTP in three steps: number → 6-digit code → (new numbers only)
  * business details. Each step is a server action; nothing is trusted client-side.
  */
-export function PhoneOtpForm({ next }: { next?: string }) {
+export function PhoneOtpForm({ next, sms = true, whatsapp = true }: { next?: string; sms?: boolean; whatsapp?: boolean }) {
   const [sendState, send] = useFormAction(sendPhoneOtpAction);
   const [verifyState, verify] = useFormAction(verifyPhoneOtpAction);
   const [signupState, signup] = useFormAction(completePhoneSignupAction);
@@ -22,12 +23,14 @@ export function PhoneOtpForm({ next }: { next?: string }) {
   const profile = verifyState.ok && verifyState.step === "profile";
   const phone = (profile ? verifyState.data : sendState.data)?.phone ?? "";
   const masked = (profile ? verifyState.data : sendState.data)?.masked ?? "";
+  const channel = (profile ? verifyState.data : sendState.data)?.channel ?? "sms";
 
   if (profile) {
     const errors = signupState.fieldErrors ?? {};
     return (
       <Form state={signupState} action={signup} className="space-y-4">
         <StepNote state={verifyState} />
+        <input type="hidden" name="channel" value={channel} />
         {next && <input type="hidden" name="next" value={next} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Your name" name="name" errors={errors.name}>{(p) => <Input {...p} autoComplete="name" required autoFocus />}</Field>
@@ -49,6 +52,7 @@ export function PhoneOtpForm({ next }: { next?: string }) {
       <Form state={verifyState} action={verify} className="space-y-4">
         <StepNote state={sendState} />
         <input type="hidden" name="phone" value={phone} />
+        <input type="hidden" name="channel" value={channel} />
         {next && <input type="hidden" name="next" value={next} />}
         <Field label="6-digit code" name="code" errors={verifyState.fieldErrors?.code}>
           {(p) => (
@@ -61,7 +65,7 @@ export function PhoneOtpForm({ next }: { next?: string }) {
           <button type="button" className="font-medium text-brand hover:underline" onClick={() => setRestarted((n) => n + 1)}>
             Change number
           </button>
-          <span className="text-ink-muted">Code sent to {masked}</span>
+          <span className="text-ink-muted">{channel === "whatsapp" ? "WhatsApp" : "SMS"} to {masked}</span>
         </div>
       </Form>
     );
@@ -69,7 +73,7 @@ export function PhoneOtpForm({ next }: { next?: string }) {
 
   return (
     <Form state={sendState} action={(form) => { setRestarted(0); return send(form); }} className="space-y-4">
-      <Field label="Mobile number" name="phone" errors={sendState.fieldErrors?.phone} hint="We’ll text you a 6-digit code. Standard SMS rates may apply.">
+      <Field label="Mobile number" name="phone" errors={sendState.fieldErrors?.phone} hint={whatsapp && sms ? "We’ll send a 6-digit code on WhatsApp or by SMS. No password needed." : whatsapp ? "We’ll send a 6-digit code on WhatsApp. No password needed." : "We’ll text you a 6-digit code. Standard SMS rates may apply."}>
         {(p) => (
           <div className="flex">
             <span className="inline-flex items-center rounded-l-lg border border-r-0 border-line-strong bg-paper px-3 text-sm font-medium text-ink">+91</span>
@@ -78,7 +82,7 @@ export function PhoneOtpForm({ next }: { next?: string }) {
         )}
       </Field>
       <FormMessage state={sendState.ok ? {} : sendState} />
-      <SubmitButton size="lg" className="w-full" pendingLabel="Sending code…">Send OTP</SubmitButton>
+      <OtpChannelButtons sms={sms} whatsapp={whatsapp} />
     </Form>
   );
 }

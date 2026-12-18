@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <AuthShell
       title="Sign in to Corpus365"
-      description={methods.google || methods.mobile ? `Use ${methodsPhrase(methods, "a one-time code on your mobile")}.` : "Use your email and password."}
+      description={methods.google || methods.mobile ? `Use ${methodsPhrase(methods, methods.whatsapp && methods.sms ? "a one-time code on WhatsApp or SMS" : methods.whatsapp ? "a one-time code on WhatsApp" : "a one-time code on your mobile")}.` : "Use your email and password."}
       footer={
         <>
           New to Corpus365? <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className="font-medium text-brand hover:underline">Create an account</Link>

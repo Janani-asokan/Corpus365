@@ -8,12 +8,13 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader } from "@/components/ui/card";
 import { PasswordForm, PayoutForm, ProfileForm } from "@/components/forms/settings-forms";
 import { PhoneLinkForm } from "@/components/auth/phone-link-form";
+import { signInMethods } from "@/server/integrations/settings";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const user = await requireUser(undefined, "/settings");
-  const [profile, account] = await Promise.all([user.role === "partner" ? getPartnerProfile(user.id) : null, getUser(user.id)]);
+  const [profile, account, methods] = await Promise.all([user.role === "partner" ? getPartnerProfile(user.id) : null, getUser(user.id), signInMethods()]);
   const verifiedPhone = account?.phoneVerifiedAt && account.phone ? account.phone : null;
 
   return (
@@ -34,10 +35,10 @@ export default async function SettingsPage() {
               <Status on={Boolean(verifiedPhone)} />
               <div className="min-w-0 flex-1 space-y-3">
                 <div>
-                  <p className="font-medium text-ink">Mobile OTP</p>
+                  <p className="font-medium text-ink">{methods.whatsapp ? "Mobile / WhatsApp OTP" : "Mobile OTP"}</p>
                   <p className="text-sm text-ink-muted">{verifiedPhone ? `${formatPhone(verifiedPhone)} · verified` : "Add a mobile number to sign in with a one-time code."}</p>
                 </div>
-                <PhoneLinkForm current={verifiedPhone} />
+                <PhoneLinkForm current={verifiedPhone} sms={methods.sms} whatsapp={methods.whatsapp} />
               </div>
             </li>
           </ul>

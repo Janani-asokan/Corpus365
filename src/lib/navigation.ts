@@ -3,7 +3,7 @@ import type { Role } from "@/domain/constants";
 export type NavIcon =
   | "dashboard" | "subscriptions" | "orders" | "settings" | "clients" | "earnings" | "bulk" | "resources"
   | "partners" | "products" | "payouts" | "quotes" | "store" | "apps" | "submit" | "analytics" | "interest"
-  | "profile" | "trials" | "saved" | "support" | "review" | "publishers" | "integrations";
+  | "profile" | "trials" | "saved" | "support" | "review" | "publishers" | "integrations" | "users";
 
 export interface NavItem {
   href: string;
@@ -44,6 +44,7 @@ export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
   ],
   admin: [
     { href: "/admin", label: "Overview", icon: "dashboard", exact: true },
+    { href: "/admin/users", label: "Users & sign-ins", icon: "users" },
     { href: "/admin/apps", label: "Application review", icon: "review" },
     { href: "/admin/developers", label: "Publishers", icon: "publishers" },
     { href: "/admin/partners", label: "Partners", icon: "partners" },
@@ -52,7 +53,7 @@ export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
     { href: "/admin/products", label: "Catalogue", icon: "products" },
     { href: "/admin/quotes", label: "Quote requests", icon: "quotes" },
     { href: "/admin/support", label: "Support", icon: "support" },
-    { href: "/admin/integrations", label: "Integrations", icon: "integrations" },
+    { href: "/admin/integrations", label: "Keys & integrations", icon: "integrations" },
     { href: "/settings", label: "Settings", icon: "settings" },
   ],
 };

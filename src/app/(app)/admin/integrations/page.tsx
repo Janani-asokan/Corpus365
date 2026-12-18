@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Mail, MessageSquareText, KeyRound } from "lucide-react";
+import { Mail, MessageCircle, MessageSquareText, KeyRound } from "lucide-react";
 import { requireUser } from "@/server/auth/guards";
 import { getIntegration } from "@/server/integrations/settings";
 import { googleRedirectUri } from "@/server/auth/google";
@@ -8,7 +8,7 @@ import { config } from "@/lib/config";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { EmailIntegrationForm, GoogleIntegrationForm, SmsIntegrationForm } from "@/components/admin/integration-forms";
+import { EmailIntegrationForm, GoogleIntegrationForm, SmsIntegrationForm, WhatsAppIntegrationForm } from "@/components/admin/integration-forms";
 
 export const metadata: Metadata = { title: "Integrations" };
 
@@ -17,12 +17,12 @@ const hint = (secret: string) => `ends ${secret.slice(-4)}`;
 
 export default async function IntegrationsPage() {
   await requireUser(["admin"], "/admin/integrations");
-  const [email, sms, google] = await Promise.all([getIntegration("email"), getIntegration("sms"), getIntegration("google")]);
+  const [email, sms, whatsapp, google] = await Promise.all([getIntegration("email"), getIntegration("sms"), getIntegration("whatsapp"), getIntegration("google")]);
   const googleFromEnv = Boolean(process.env.GOOGLE_CLIENT_ID);
 
   return (
     <>
-      <PageHeader title="Integrations" description="Connect the services that send emails and SMS codes and power Sign in with Google. Keys are encrypted before they are stored." />
+      <PageHeader title="Integrations" description="Paste your keys here to switch on Google sign-in, SMS and WhatsApp codes, and email. Keys are encrypted before they are stored and never shown again in full." />
       <div className="space-y-6">
         <Section icon={<Mail className="size-5" />} title="Email delivery" on={Boolean(email)} keyName="email"
           description="Verification codes, receipts, licence keys and password resets. Until this is set, new accounts are not asked to verify their email.">
@@ -33,6 +33,13 @@ export default async function IntegrationsPage() {
           description="Sends one-time codes for mobile sign-in. Indian numbers need a DLT-registered OTP template.">
           <SmsIntegrationForm
             saved={sms ? (sms.provider === "msg91" ? { provider: "msg91", templateId: sms.templateId, keyHint: hint(sms.authKey) } : { provider: "twilio", accountSid: sms.accountSid, from: sms.from, keyHint: hint(sms.authToken) }) : null}
+          />
+        </Section>
+
+        <Section icon={<MessageCircle className="size-5" />} title="WhatsApp (OTP)" on={Boolean(whatsapp)} keyName="whatsapp"
+          description="Sends sign-in and sign-up codes on WhatsApp. People then choose WhatsApp or SMS on the sign-in page.">
+          <WhatsAppIntegrationForm
+            saved={whatsapp ? (whatsapp.provider === "meta" ? { provider: "meta", phoneNumberId: whatsapp.phoneNumberId, templateName: whatsapp.templateName, language: whatsapp.language, keyHint: hint(whatsapp.accessToken) } : { provider: "twilio", accountSid: whatsapp.accountSid, from: whatsapp.from, contentSid: whatsapp.contentSid, keyHint: hint(whatsapp.authToken) }) : null}
           />
         </Section>
 

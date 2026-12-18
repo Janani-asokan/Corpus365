@@ -34,7 +34,7 @@ export async function developerSignupAction(_prev: ActionState, form: FormData):
     userId = (await registerDeveloper(input)).id;
   });
   if (!result.ok) return result;
-  await createSession(userId);
+  await createSession(userId, "signup");
   redirect(await afterSignIn({ id: userId, emailVerifiedAt: null }, "/developer?welcome=1"));
 }
 

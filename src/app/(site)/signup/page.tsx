@@ -28,7 +28,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       description={
         partnerUser
           ? <>You were referred by <span className="font-medium text-ink">{partnerUser.name}</span>, your local Corpus365 partner.</>
-          : `Sign up with ${methodsPhrase(methods, "your mobile number")}.`
+          : `Sign up with ${methodsPhrase(methods, methods.whatsapp ? "your WhatsApp number" : "your mobile number")}.`
       }
       footer={
         <>

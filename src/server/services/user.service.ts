@@ -11,6 +11,10 @@ import { config } from "@/lib/config";
 import { audit } from "./audit.service";
 import { consumeCode, consumePhoneTicket, issueCode, readPhoneTicket } from "./verification.service";
 import { sendOtpSms } from "@/server/sms/sms";
+import { sendOtpWhatsApp } from "@/server/whatsapp/whatsapp";
+
+export type OtpChannel = "sms" | "whatsapp";
+const sendOtp = (channel: OtpChannel, phone: string, code: string) => (channel === "whatsapp" ? sendOtpWhatsApp(phone, code) : sendOtpSms(phone, code));
 
 const RESET_TOKEN_MINUTES = 30;
 const EMAIL_TAKEN = "An account with this email already exists. Try signing in instead.";
@@ -208,9 +212,9 @@ export async function findUserByVerifiedPhone(phone: string): Promise<User | nul
 }
 
 /** Sends a sign-in OTP. Works for new numbers too (they continue to sign-up). */
-export async function sendPhoneLoginCode(phone: string): Promise<void> {
+export async function sendPhoneLoginCode(phone: string, channel: OtpChannel = "sms"): Promise<void> {
   const code = await issueCode("phone_login", phone);
-  await sendOtpSms(phone, code);
+  await sendOtp(channel, phone, code);
 }
 
 export type PhoneLoginResult = { kind: "signed_in"; user: User } | { kind: "new_number"; phone: string };
@@ -239,11 +243,11 @@ export async function registerWithPhone(
 }
 
 /** Adds or changes the mobile number on an account after an OTP check. */
-export async function sendPhoneLinkCode(userId: string, phone: string): Promise<void> {
+export async function sendPhoneLinkCode(userId: string, phone: string, channel: OtpChannel = "sms"): Promise<void> {
   const other = await findUserByVerifiedPhone(phone);
   if (other && other.id !== userId) throw new UserFacingError("This mobile number is already used by another account.");
   const code = await issueCode("phone_link", phone, userId);
-  await sendOtpSms(phone, code);
+  await sendOtp(channel, phone, code);
 }
 
 export async function verifyPhoneLink(userId: string, phone: string, code: string): Promise<void> {

@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/guards";
-import { getIntegration, removeIntegration, saveIntegration, type EmailSettings, type SmsSettings } from "@/server/integrations/settings";
+import { getIntegration, removeIntegration, saveIntegration, type EmailSettings, type SmsSettings, type WhatsAppSettings } from "@/server/integrations/settings";
 import { sendWith as sendEmailWith } from "@/server/mail/mailer";
 import { sendWith as sendSmsWith } from "@/server/sms/sms";
+import { sendWith as sendWhatsAppWith } from "@/server/whatsapp/whatsapp";
 import { audit } from "@/server/services/audit.service";
 import { db } from "@/server/db/client";
 import { normalizePhone } from "@/lib/phone";
@@ -86,6 +87,55 @@ export async function testSmsAction(_prev: ActionState, form: FormData): Promise
   return attempt(() => sendSmsWith(settings, phone, "123456"), `Test code 123456 sent to ${phone}.`);
 }
 
+const whatsappSchema = z.discriminatedUnion("provider", [
+  z.object({
+    provider: z.literal("meta"),
+    phoneNumberId: z.string().trim().regex(/^\d{6,25}$/, "The phone number ID is a long number from API setup."),
+    accessToken: z.string().max(600).optional(),
+    templateName: z.string().trim().regex(/^[a-z0-9_]{1,512}$/, "Template names use lowercase letters, numbers and underscores."),
+    language: z.string().trim().regex(/^[a-z]{2,3}(_[A-Z]{2})?$/, "Use a language code such as en or en_US."),
+  }),
+  z.object({
+    provider: z.literal("twilio"),
+    accountSid: z.string().trim().regex(/^AC[0-9a-f]{32}$/i, "Account SID starts with AC."),
+    authToken: z.string().max(200).optional(),
+    from: z.string().trim().regex(/^(whatsapp:)?\+[1-9]\d{7,14}$/, "Enter the sender number with country code, e.g. +14155238886."),
+    contentSid: z.string().trim().regex(/^HX[0-9a-f]{32}$/i, "Content SIDs start with HX."),
+  }),
+]);
+
+export async function saveWhatsAppIntegrationAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireUser(["admin"]);
+  const parsed = whatsappSchema.safeParse(formToObject(form));
+  if (!parsed.success) return fieldErrorsOf(parsed.error);
+  const saved = await getIntegration("whatsapp");
+  let settings: WhatsAppSettings;
+  if (parsed.data.provider === "meta") {
+    const { accessToken, ...rest } = parsed.data;
+    settings = { ...rest, accessToken: keepOrNew(accessToken, saved?.provider === "meta" ? saved.accessToken : undefined) };
+    const missing = required(settings.accessToken, "Access token");
+    if (missing) return missing;
+  } else {
+    const { authToken, ...rest } = parsed.data;
+    settings = { ...rest, authToken: keepOrNew(authToken, saved?.provider === "twilio" ? saved.authToken : undefined) };
+    const missing = required(settings.authToken, "Auth token");
+    if (missing) return missing;
+  }
+  await saveIntegration("whatsapp", settings, admin.id);
+  await audit(db, { actorId: admin.id, action: "integration.whatsapp_saved", entityId: admin.id, detail: settings.provider });
+  revalidatePath("/admin/integrations");
+  return { ok: true, message: "WhatsApp settings saved. Send a test code to check them." };
+}
+
+export async function testWhatsAppAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireUser(["admin"]);
+  const settings = await getIntegration("whatsapp");
+  if (!settings) return { ok: false, message: "Save the WhatsApp settings first." };
+  const phone = normalizePhone(form.get("phone")?.toString() ?? "");
+  if (!phone) return { ok: false, fieldErrors: { phone: ["Enter a valid mobile number."] } };
+  return attempt(() => sendWhatsAppWith(settings, phone, "123456"), `Test code 123456 sent on WhatsApp to ${phone}.`);
+}
+
 const googleSchema = z.object({
   clientId: z.string().trim().regex(/\.apps\.googleusercontent\.com$/, "Client IDs end with .apps.googleusercontent.com"),
   clientSecret: z.string().max(200).optional(),
@@ -107,7 +157,7 @@ export async function saveGoogleIntegrationAction(_prev: ActionState, form: Form
 
 export async function removeIntegrationAction(form: FormData): Promise<void> {
   const admin = await requireUser(["admin"]);
-  const key = z.enum(["email", "sms", "google"]).parse(form.get("key"));
+  const key = z.enum(["email", "sms", "whatsapp", "google"]).parse(form.get("key"));
   await removeIntegration(key);
   await audit(db, { actorId: admin.id, action: `integration.${key}_removed`, entityId: admin.id });
   revalidatePath("/admin/integrations");

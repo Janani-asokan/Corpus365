@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { afterSignIn } from "@/server/auth/after-sign-in";
 import { smsDeliveryAvailable } from "@/server/sms/sms";
+import { whatsappAvailable } from "@/server/whatsapp/whatsapp";
 import { issuePhoneTicket } from "@/server/services/verification.service";
 import { getCurrentUser } from "@/server/auth/guards";
 import { normalizePhone, maskPhone } from "@/lib/phone";
@@ -32,6 +33,10 @@ import {
 import { attempt, clientIp } from "./helpers";
 
 const LOGIN_LIMIT = 5;
+
+/** "whatsapp" when the person asked for the code on WhatsApp, otherwise SMS. */
+const otpChannel = (form: FormData): users.OtpChannel => (form.get("channel") === "whatsapp" ? "whatsapp" : "sms");
+const channelAvailable = (channel: users.OtpChannel) => (channel === "whatsapp" ? whatsappAvailable() : smsDeliveryAvailable());
 const LOGIN_WINDOW_MS = 15 * 60_000;
 
 export async function loginAction(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -50,7 +55,7 @@ export async function loginAction(_prev: ActionState, form: FormData): Promise<A
   if (!user) return { ok: false, message: "That email and password don’t match an account." };
 
   resetRateLimit(limiterKey);
-  await createSession(user.id);
+  await createSession(user.id, "password");
   redirect(await afterSignIn(user, safeNextPath(next, HOME_FOR_ROLE[user.role])));
 }
 
@@ -68,7 +73,7 @@ export async function clientSignupAction(_prev: ActionState, form: FormData): Pr
   });
   if (!result.ok) return result;
 
-  await createSession(userId);
+  await createSession(userId, "signup");
   redirect(await afterSignIn({ id: userId, emailVerifiedAt: null }, safeNextPath(next, "/account?welcome=1")));
 }
 
@@ -83,7 +88,7 @@ export async function partnerSignupAction(_prev: ActionState, form: FormData): P
   });
   if (!result.ok) return result;
 
-  await createSession(userId);
+  await createSession(userId, "signup");
   redirect(await afterSignIn({ id: userId, emailVerifiedAt: null }, "/partner"));
 }
 
@@ -136,21 +141,24 @@ export async function sendPhoneOtpAction(_prev: ActionState, form: FormData): Pr
   if (!parsed.success) return fieldErrorsOf(parsed.error);
   const phone = normalizePhone(parsed.data.phone);
   if (!phone) return { ok: false, fieldErrors: { phone: ["Enter a valid mobile number, e.g. 98470 12345."] } };
-  if (!(await smsDeliveryAvailable())) {
-    return { ok: false, message: "Mobile sign-in is being set up. Please use email or Google for now." };
+  const channel = otpChannel(form);
+  if (!(await channelAvailable(channel))) {
+    return { ok: false, message: channel === "whatsapp" ? "WhatsApp codes are being set up. Please use SMS, email or Google for now." : "SMS codes are being set up. Please use WhatsApp, email or Google for now." };
   }
   const limit = rateLimit(`otp:${await clientIp()}`, 10, 60 * 60_000);
   if (!limit.allowed) return { ok: false, message: "Too many codes requested from this network. Try again later." };
 
-  const result = await attempt(() => users.sendPhoneLoginCode(phone));
+  const result = await attempt(() => users.sendPhoneLoginCode(phone, channel));
   if (!result.ok) return { ...result, message: result.message?.startsWith("Too many") || result.message?.startsWith("Please wait") ? result.message : "We couldn’t send the code. Check the number and try again." };
-  return { ok: true, step: "code", data: { phone, masked: maskPhone(phone) }, message: `We sent a 6-digit code to ${maskPhone(phone)}.` };
+  const where = channel === "whatsapp" ? `on WhatsApp to ${maskPhone(phone)}` : `by SMS to ${maskPhone(phone)}`;
+  return { ok: true, step: "code", data: { phone, masked: maskPhone(phone), channel }, message: `We sent a 6-digit code ${where}.` };
 }
 
 export async function verifyPhoneOtpAction(_prev: ActionState, form: FormData): Promise<ActionState> {
   const parsed = phoneOtpVerifySchema.safeParse(formToObject(form));
   const phone = normalizePhone(form.get("phone")?.toString() ?? "");
-  const keep = phone ? { step: "code", data: { phone, masked: maskPhone(phone) } } : {};
+  const channel = otpChannel(form);
+  const keep = phone ? { step: "code", data: { phone, masked: maskPhone(phone), channel } } : {};
   if (!parsed.success) return { ...fieldErrorsOf(parsed.error), ...keep };
   if (!phone) return { ok: false, message: "Start again with your mobile number." };
 
@@ -162,12 +170,12 @@ export async function verifyPhoneOtpAction(_prev: ActionState, form: FormData): 
   const done = outcome as Awaited<ReturnType<typeof users.verifyPhoneLogin>>;
 
   if (done.kind === "signed_in") {
-    await createSession(done.user.id);
+    await createSession(done.user.id, channel);
     redirect(await afterSignIn(done.user, safeNextPath(parsed.data.next, HOME_FOR_ROLE[done.user.role])));
   }
   const ticket = await issuePhoneTicket(phone);
   (await cookies()).set(COOKIE.phoneTicket, ticket, { httpOnly: true, secure: config.isProduction, sameSite: "lax", path: "/", maxAge: 20 * 60 });
-  return { ok: true, step: "profile", data: { phone, masked: maskPhone(phone) }, message: "Number verified. Tell us about your business to finish." };
+  return { ok: true, step: "profile", data: { phone, masked: maskPhone(phone), channel }, message: "Number verified. Tell us about your business to finish." };
 }
 
 export async function completePhoneSignupAction(_prev: ActionState, form: FormData): Promise<ActionState> {
@@ -186,7 +194,7 @@ export async function completePhoneSignupAction(_prev: ActionState, form: FormDa
   });
   if (!result.ok) return { ...result, step: "profile" };
   store.delete(COOKIE.phoneTicket);
-  await createSession(userId);
+  await createSession(userId, otpChannel(form));
   redirect(await afterSignIn({ id: userId, emailVerifiedAt: null }, safeNextPath(next, "/account?welcome=1")));
 }
 
@@ -197,10 +205,11 @@ export async function sendPhoneLinkAction(_prev: ActionState, form: FormData): P
   if (!user) redirect("/login");
   const phone = normalizePhone(form.get("phone")?.toString() ?? "");
   if (!phone) return { ok: false, fieldErrors: { phone: ["Enter a valid mobile number, e.g. 98470 12345."] } };
-  if (!(await smsDeliveryAvailable())) return { ok: false, message: "SMS isn’t set up yet, so mobile numbers can’t be verified right now." };
-  const result = await attempt(() => users.sendPhoneLinkCode(user.id, phone));
+  const channel = otpChannel(form);
+  if (!(await channelAvailable(channel))) return { ok: false, message: "Mobile codes aren’t set up yet, so mobile numbers can’t be verified right now." };
+  const result = await attempt(() => users.sendPhoneLinkCode(user.id, phone, channel));
   if (!result.ok) return result;
-  return { ok: true, step: "code", data: { phone, masked: maskPhone(phone) }, message: `We sent a 6-digit code to ${maskPhone(phone)}.` };
+  return { ok: true, step: "code", data: { phone, masked: maskPhone(phone), channel }, message: `We sent a 6-digit code ${channel === "whatsapp" ? "on WhatsApp" : "by SMS"} to ${maskPhone(phone)}.` };
 }
 
 export async function verifyPhoneLinkAction(_prev: ActionState, form: FormData): Promise<ActionState> {
