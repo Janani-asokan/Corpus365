@@ -16,7 +16,7 @@ export function ServicesList({ services }: { services: HrService[] }) {
         <label className="relative block">
           <span className="sr-only">Search services</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services" className="h-10 w-full rounded-lg border border-line-strong pr-3 pl-9 text-sm focus:border-brand focus:outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services" className="h-10 w-full rounded-lg border border-line-strong pr-3 pl-9 text-sm focus:border-ink focus:outline-none" />
         </label>
       </div>
       <ul className="divide-y divide-line">

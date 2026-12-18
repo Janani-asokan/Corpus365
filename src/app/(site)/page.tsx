@@ -35,7 +35,9 @@ import { LinkButton } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/field";
 import { ProductCard } from "@/components/catalog/product-card";
 import { AppLogo } from "@/components/catalog/app-logo";
-import { HeroShowcase, type ShowcaseApp } from "@/components/home/hero-showcase";
+import { HeroOrbit } from "@/components/home/hero-orbit";
+import type { ShowcaseApp } from "@/components/home/hero-showcase-types";
+import { CountUp } from "@/components/motion/count-up";
 import { Section, SectionHeading } from "@/components/home/section";
 import { HrSpotlight } from "@/components/home/hr-spotlight";
 import { PhotoStack } from "@/components/home/photo-stack";
@@ -111,24 +113,24 @@ export default async function HomePage() {
   return (
     <>
       {/* B. Hero */}
-      <section data-tilt-area className="relative overflow-hidden bg-ink text-white">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_80%_at_85%_20%,rgb(21_150_106/0.30),transparent_60%)]" />
-        <div aria-hidden className="animate-orb absolute -top-24 -left-24 size-96 rounded-full bg-brand/20 blur-3xl" />
-        <div aria-hidden className="animate-orb absolute right-[-6rem] bottom-[-8rem] size-[28rem] rounded-full bg-sky-500/10 blur-3xl [animation-delay:-7s]" />
+      <section data-tilt-area className="relative overflow-hidden bg-[#0d1f38] text-white">
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(55%_70%_at_80%_35%,rgb(216_38_2/0.28),transparent_65%),radial-gradient(40%_50%_at_10%_10%,rgb(254_191_18/0.07),transparent_70%)]" />
+        <div aria-hidden className="animate-orb absolute -top-24 -left-24 size-96 rounded-full bg-amber/[0.07] blur-3xl" />
+        <div aria-hidden className="animate-orb absolute right-[-6rem] bottom-[-8rem] size-[28rem] rounded-full bg-brand/20 blur-3xl [animation-delay:-7s]" />
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden"><div className="floor-3d" /></div>
-        <div className="container-page relative grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:py-24">
+        <div className="container-page relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:py-24">
           <div className="animate-fade-up">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-brand-light">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-amber backdrop-blur">
               <Rocket className="size-3.5" aria-hidden /> Build it. Publish it. Get discovered.
             </p>
             <h1 className="mt-6 text-4xl leading-[1.05] font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Build Something Great. <span className="text-brand-light">Let the World Discover It.</span>
+              Build Something Great. <span className="text-flame">Let the World Discover It.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
               Publish your applications, reach new customers and grow your digital business. Discover powerful software solutions built by developers across different industries.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <LinkButton href="/developers/join" size="lg">
+              <LinkButton href="/developers/join" size="lg" className="shadow-[0_12px_30px_-8px_rgb(216_38_2/0.7)]">
                 Publish Your Application <ArrowRight className="size-4" aria-hidden />
               </LinkButton>
               <LinkButton href="/marketplace" variant="inverse" size="lg">
@@ -136,12 +138,25 @@ export default async function HomePage() {
               </LinkButton>
             </div>
             <dl className="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-white/10 pt-6 text-sm">
-              <div><dt className="text-white/55">Categories</dt><dd className="mt-1 text-xl font-semibold text-white">{APP_CATEGORIES.length}</dd></div>
-              <div><dt className="text-white/55">Industries</dt><dd className="mt-1 text-xl font-semibold text-white">{INDUSTRIES.length}</dd></div>
-              <div><dt className="text-white/55">Joining fee</dt><dd className="mt-1 text-xl font-semibold text-white">₹0</dd></div>
+              <div><dt className="text-white/55">Categories</dt><dd className="mt-1 text-2xl font-semibold text-white"><CountUp value={APP_CATEGORIES.length} /></dd></div>
+              <div><dt className="text-white/55">Industries</dt><dd className="mt-1 text-2xl font-semibold text-white"><CountUp value={INDUSTRIES.length} /></dd></div>
+              <div><dt className="text-white/55">Joining fee</dt><dd className="mt-1 text-2xl font-semibold text-white">₹0</dd></div>
             </dl>
           </div>
-          <HeroShowcase apps={showcase} />
+          <HeroOrbit apps={showcase} />
+        </div>
+        {/* Industries we serve, drifting past */}
+        <div className="marquee relative border-t border-white/10 bg-white/[0.03] py-4">
+          <ul className="marquee-track flex gap-3" aria-label="Industries on Corpus365">
+            {[...INDUSTRIES, ...INDUSTRIES].map((ind, i) => (
+              <li key={`${ind.slug}-${i}`} aria-hidden={i >= INDUSTRIES.length || undefined}>
+                <Link href={`/marketplace?industry=${ind.slug}`} tabIndex={i >= INDUSTRIES.length ? -1 : undefined} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm whitespace-nowrap text-white/80 transition hover:border-amber/60 hover:text-white">
+                  <span className="size-1.5 rounded-full bg-amber" aria-hidden />
+                  {ind.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -192,7 +207,7 @@ export default async function HomePage() {
             const Icon = CATEGORY_ICONS[c.slug] ?? Layers;
             const n = facets.categories.get(c.slug) ?? 0;
             return (
-              <Link key={c.slug} href={`/categories/${c.slug}`} className="group rounded-[var(--radius-card)] border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[var(--shadow-card)]">
+              <Link key={c.slug} data-reveal href={`/categories/${c.slug}`} style={{ "--reveal-delay": `${(APP_CATEGORIES.indexOf(c) % 5) * 70}ms` } as React.CSSProperties} className="lift-3d group rounded-[var(--radius-card)] border border-line bg-white p-5 hover:border-brand/40">
                 <span className="grid size-11 place-items-center rounded-xl bg-brand-tint text-brand transition group-hover:bg-brand group-hover:text-white">
                   <Icon className="size-5" aria-hidden />
                 </span>
@@ -213,7 +228,7 @@ export default async function HomePage() {
             <p className="mt-4 max-w-xl text-lg text-white/70">Turn your application into a discoverable digital product. Publish it on Corpus365 and connect with customers looking for solutions like yours.</p>
             <ol className="mt-8 grid gap-3 sm:grid-cols-2">
               {DEVELOPER_STEPS.map((step, i) => (
-                <li key={step.title} className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <li key={step.title} data-reveal style={{ "--reveal-delay": `${i * 60}ms` } as React.CSSProperties} className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur transition hover:border-amber/40 hover:bg-white/[0.07]">
                   <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-xs font-semibold text-white">{i + 1}</span>
                   <div>
                     <p className="text-sm font-semibold text-white">{step.title}</p>
@@ -249,7 +264,7 @@ export default async function HomePage() {
               { Icon: Eye, title: "Evaluate", text: "Screenshots, demo videos, documentation and verified reviews." },
               { Icon: CreditCard, title: "Subscribe", text: "Start a free trial where available, then subscribe online." },
             ].map(({ Icon, title, text }) => (
-              <div key={title} className="rounded-[var(--radius-card)] border border-line bg-paper p-5">
+              <div key={title} data-reveal className="lift-3d rounded-[var(--radius-card)] border border-line bg-paper p-5">
                 <Icon className="size-5 text-brand" aria-hidden />
                 <p className="mt-3 font-semibold text-ink">{title}</p>
                 <p className="mt-1 text-sm">{text}</p>
@@ -309,7 +324,7 @@ export default async function HomePage() {
         <SectionHeading eyebrow="How Corpus365 works" title="Three journeys, one platform" align="center" />
         <div className="grid gap-6 lg:grid-cols-3">
           {JOURNEYS.map((j) => (
-            <div key={j.who} className="flex flex-col rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-card)]">
+            <div key={j.who} data-reveal className="lift-3d flex flex-col rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-[var(--shadow-card)]">
               <h3 className="text-lg font-semibold">{j.who}</h3>
               <ol className="mt-5 flex flex-1 flex-col gap-3">
                 {j.steps.map((s, i) => (
@@ -330,7 +345,7 @@ export default async function HomePage() {
         <SectionHeading eyebrow="Trust and security" title="A Marketplace Built Around Trust." />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {TRUST.map(({ Icon, title, text }) => (
-            <div key={title} className="rounded-[var(--radius-card)] border border-line p-6">
+            <div key={title} data-reveal className="lift-3d rounded-[var(--radius-card)] border border-line bg-white p-6">
               <Icon className="size-6 text-brand" aria-hidden />
               <h3 className="mt-4 text-base font-semibold">{title}</h3>
               <p className="mt-2 text-sm">{text}</p>

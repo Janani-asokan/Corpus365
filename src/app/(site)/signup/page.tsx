@@ -8,13 +8,14 @@ import { getUser } from "@/server/services/user.service";
 import { safeNextPath } from "@/lib/validation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { AuthOptions } from "@/components/auth/auth-options";
+import { methodsPhrase, signInMethods } from "@/server/integrations/settings";
 import { ClientSignupForm } from "@/components/forms/auth-forms";
 
 export const metadata: Metadata = { title: "Create a business account" };
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
-  const user = await getCurrentUser();
+  const [user, methods] = await Promise.all([getCurrentUser(), signInMethods()]);
   if (user) redirect(safeNextPath(next, HOME_FOR_ROLE[user.role]));
 
   const code = await readReferralCode();
@@ -27,7 +28,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       description={
         partnerUser
           ? <>You were referred by <span className="font-medium text-ink">{partnerUser.name}</span>, your local Corpus365 partner.</>
-          : "Sign up with Google, your email, or your mobile number."
+          : `Sign up with ${methodsPhrase(methods, "your mobile number")}.`
       }
       footer={
         <>
@@ -37,7 +38,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         </>
       }
     >
-      <AuthOptions mode="signup" next={next ? safeNextPath(next) : undefined} emailForm={<ClientSignupForm next={next ? safeNextPath(next) : undefined} />} />
+      <AuthOptions mode="signup" {...methods} next={next ? safeNextPath(next) : undefined} emailForm={<ClientSignupForm next={next ? safeNextPath(next) : undefined} />} />
     </AuthShell>
   );
 }

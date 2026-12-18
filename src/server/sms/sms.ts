@@ -42,3 +42,9 @@ export async function smsDeliveryAvailable(): Promise<boolean> {
   if (process.env.NODE_ENV !== "production") return true;
   return Boolean(await getIntegration("sms"));
 }
+
+/** Whether mobile OTP can be offered: a provider is set up, or codes go to the dev log. */
+export async function smsAvailable(): Promise<boolean> {
+  if (process.env.NODE_ENV !== "production") return true;
+  return Boolean(await getIntegration("sms"));
+}

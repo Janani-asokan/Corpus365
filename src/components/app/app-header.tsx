@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/layout/logo";
 import { getCurrentUser, HOME_FOR_ROLE } from "@/server/auth/guards";
 import { ROLE_LABEL } from "@/lib/navigation";
 import type { Role } from "@/domain/constants";
@@ -37,9 +38,7 @@ export async function AppHeader() {
     <header className="no-print sticky top-0 z-40 border-b border-line bg-white">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:gap-4 sm:px-6">
         <Link href={HOME_FOR_ROLE[user.role]} className="flex min-w-0 items-center gap-3 lg:w-64">
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-ink">
-            <svg viewBox="0 0 32 32" className="size-6"><path d="M22.5 10.2A8.5 8.5 0 1 0 22.5 21.8" fill="none" stroke="#15966a" strokeWidth="4" strokeLinecap="round" /><circle cx="23" cy="16" r="2.2" fill="#fff" /></svg>
-          </span>
+          <LogoMark className="shrink-0" />
           <span className="hidden min-w-0 sm:block">
             <span className="block truncate text-sm font-medium tracking-wide text-ink uppercase">{workspace}</span>
             <span className="block truncate text-xs text-ink-muted">Corpus365 · {ROLE_LABEL[user.role]}</span>

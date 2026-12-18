@@ -57,7 +57,7 @@ export default async function HrHomePage({ searchParams }: { searchParams: Promi
         {/* Left column: profile + reportees */}
         <div className="space-y-6">
           <section className="overflow-hidden rounded-xl border border-line bg-white">
-            <div className="h-20 bg-[linear-gradient(120deg,#10243f,#15966a)]" />
+            <div className="h-20 bg-[linear-gradient(120deg,#10243f,#d82602)]" />
             <div className="-mt-10 px-5 pb-5 text-center">
               <div className="flex justify-center"><span className="rounded-full ring-4 ring-white"><Avatar name={ctx.me.name} size="xl" /></span></div>
               <p className="mt-3 text-lg font-medium text-ink">{ctx.me.name}</p>

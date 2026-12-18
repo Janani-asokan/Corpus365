@@ -73,3 +73,15 @@ export async function googleSettings(): Promise<GoogleSettings | null> {
 export function clearIntegrationCache(): void {
   cache.clear();
 }
+
+/** Sign-in methods that are set up, so the sign-in pages only show working options. */
+export async function signInMethods(): Promise<{ google: boolean; mobile: boolean }> {
+  const [google, sms] = await Promise.all([googleSettings(), getIntegration("sms")]);
+  return { google: Boolean(google), mobile: Boolean(sms) || process.env.NODE_ENV !== "production" };
+}
+
+/** "Google, your email, or your mobile number" for the methods that are set up. */
+export function methodsPhrase(m: { google: boolean; mobile: boolean }, mobileWord: string): string {
+  const parts = [m.google && "Google", "your email", m.mobile && mobileWord].filter(Boolean) as string[];
+  return parts.length === 1 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")}${parts.length > 2 ? "," : ""} or ${parts.at(-1)}`;
+}

@@ -20,7 +20,7 @@ export function Section({ id, tone = "white", className, children }: { id?: stri
 
 export function SectionHeading({ eyebrow, title, lead, align = "left", action }: { eyebrow?: string; title: string; lead?: ReactNode; align?: "left" | "center"; action?: ReactNode }) {
   return (
-    <div className={cn("mb-10 flex flex-wrap items-end justify-between gap-4", align === "center" && "flex-col items-center text-center")}>
+    <div data-reveal className={cn("mb-10 flex flex-wrap items-end justify-between gap-4", align === "center" && "flex-col items-center text-center")}>
       <div className={cn(align === "center" && "mx-auto")}>
         {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
         <h2 className="section-title">{title}</h2>

@@ -27,7 +27,7 @@ export function PriceLabel({ product }: { product: ProductWithPlans }) {
 export function ProductCard({ product, showPreview = true }: { product: ProductWithPlans; showPreview?: boolean }) {
   const shot = product.screenshotIds[0];
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
+    <article data-reveal className="lift-3d group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)]">
       {showPreview && (
         <div className="relative aspect-[16/9] overflow-hidden border-b border-line bg-paper">
           {shot ? (

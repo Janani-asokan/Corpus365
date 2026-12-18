@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, ShieldCheck, Smartphone, Zap } from "lucide-react";
@@ -30,7 +31,7 @@ function ProductPreview() {
   ];
   return (
     <div className="relative [perspective:1600px]">
-      <div aria-hidden className="absolute -inset-8 rounded-[40px] bg-[radial-gradient(circle_at_30%_20%,rgba(21,150,106,0.35),transparent_60%)] blur-2xl" />
+      <div aria-hidden className="absolute -inset-8 rounded-[40px] bg-[radial-gradient(circle_at_30%_20%,rgba(216,38,2,0.3),transparent_60%)] blur-2xl" />
       <div className="relative origin-left rotate-x-[8deg] -rotate-y-[14deg] overflow-hidden rounded-2xl border border-white/15 bg-white shadow-[0_40px_80px_-20px_rgba(0,0,0,0.55)] transition-transform duration-700 hover:rotate-x-0 hover:rotate-y-0">
         <div className="flex h-10 items-center gap-2 border-b border-line bg-paper px-4">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" /><span className="size-2.5 rounded-full bg-[#febc2e]" /><span className="size-2.5 rounded-full bg-[#28c840]" />
@@ -79,9 +80,9 @@ export default async function HrLandingPage() {
     <div className="min-h-dvh bg-white">
       <header className="absolute inset-x-0 top-0 z-20">
         <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-4 sm:px-6">
-          <Link href="/hr" className="flex items-center gap-2.5 text-white">
-            <span className="grid size-8 place-items-center rounded-lg bg-brand"><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5" /><path d="M16 5.5a3 3 0 0 1 0 5.6M18 14c1.4.7 2.3 2.4 2.6 5" /></svg></span>
-            <span className="text-[1.05rem] font-bold tracking-wide">CORPUS<span className="text-brand-light">365</span> HR</span>
+          <Link href="/hr" className="flex items-center gap-2 text-white" aria-label="Corpus365 HR">
+            <Image src="/brand/corpus365-logo-light.webp" alt="Corpus365" width={399} height={128} priority className="h-8 w-auto sm:h-9" />
+            <span className="rounded-md bg-white/15 px-1.5 py-0.5 text-xs font-bold tracking-wide">HR</span>
           </Link>
           <nav className="flex items-center gap-1 text-sm font-medium sm:gap-3">
             <a href="#features" className="hidden rounded-lg px-3 py-2 text-white/80 hover:text-white sm:block">Features</a>
@@ -164,7 +165,7 @@ export default async function HrLandingPage() {
 
         <section className="py-20">
           <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
-            <div className="rounded-2xl bg-[linear-gradient(120deg,#10243f,#15966a)] px-6 py-12 text-center text-white sm:px-12">
+            <div className="rounded-2xl bg-[linear-gradient(120deg,#10243f,#d82602)] px-6 py-12 text-center text-white sm:px-12">
               <h2 className="text-3xl font-bold text-white">Bring your team on board today</h2>
               <p className="mx-auto mt-3 max-w-xl text-white/80">{ctx ? "Your team’s HR is one click away." : "Start on Corpus360 and switch on “HR & people”."}</p>
               <Link href={primary.href} className="mt-7 inline-flex h-12 items-center gap-2 rounded-lg bg-white px-6 font-medium text-ink hover:bg-white/90">{primary.label}<ArrowRight className="size-4" aria-hidden /></Link>

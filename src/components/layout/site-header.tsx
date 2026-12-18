@@ -30,7 +30,7 @@ export async function SiteHeader() {
   ];
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-white shadow-[0_1px_3px_rgb(20_45_78/0.06)]">
+    <header className="no-print sticky top-0 z-30 border-b border-line/70 bg-white/80 shadow-[0_1px_3px_rgb(20_45_78/0.06)] backdrop-blur-xl backdrop-saturate-150">
       <div className="container-page relative flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-8">
           <Logo />

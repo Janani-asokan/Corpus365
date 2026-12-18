@@ -100,7 +100,7 @@ export function ChatPanel({ name, onClose }: { name: string; onClose: () => void
       {!handoff && (
         <form className="flex items-center gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); ask(); }}>
           <label htmlFor="chat-input" className="sr-only">Your question</label>
-          <input id="chat-input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type your question…" className="h-10 flex-1 rounded-full border border-line-strong px-4 text-sm outline-none focus:border-brand" />
+          <input id="chat-input" autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type your question…" className="h-10 flex-1 rounded-full border border-line-strong px-4 text-sm outline-none focus:border-ink" />
           <button type="submit" aria-label="Send" className="grid size-10 place-items-center rounded-full bg-brand text-white hover:bg-brand-hover"><Send className="size-4" /></button>
         </form>
       )}

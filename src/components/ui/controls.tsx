@@ -6,7 +6,7 @@ import { useSubmittedValue } from "./form";
 
 const control =
   "block w-full rounded-lg border border-line-strong bg-white px-3 text-base text-ink placeholder:text-ink-muted/70 " +
-  "transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 " +
+  "transition-colors focus:border-ink focus:outline-none focus:ring-2 focus:ring-amber/40 " +
   "aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/20 disabled:bg-paper sm:text-sm";
 
 export function Input({ className, defaultValue, ...props }: ComponentProps<"input">) {

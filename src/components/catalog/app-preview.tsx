@@ -156,7 +156,7 @@ function Body({ variant }: { variant: Variant }) {
       return (
         <div className="flex h-full flex-col gap-2">
           <svg viewBox="0 0 100 40" className="h-2/3 w-full" preserveAspectRatio="none">
-            <polyline points="0,35 15,30 30,32 45,22 60,24 75,12 100,6" fill="none" stroke="#15966A" strokeWidth="2.5" />
+            <polyline points="0,35 15,30 30,32 45,22 60,24 75,12 100,6" fill="none" stroke="#D82602" strokeWidth="2.5" />
             <polyline points="0,38 20,36 40,33 60,31 80,28 100,25" fill="none" stroke="#142D4E" strokeOpacity=".25" strokeWidth="2" />
           </svg>
           <div className="grid grid-cols-2 gap-1">
