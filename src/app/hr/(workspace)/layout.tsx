@@ -13,7 +13,7 @@ export default async function HrWorkspaceLayout({ children }: { children: React.
   const ctx = await requireHr();
   const approvals = await pendingApprovalCount(ctx);
   return (
-    <div className="min-h-dvh bg-[#f4f6f9]">
+    <div className="min-h-dvh bg-[#f4f6f9] bg-[radial-gradient(60%_40%_at_100%_0%,rgb(216_38_2/0.05),transparent_70%),radial-gradient(50%_40%_at_0%_100%,rgb(254_191_18/0.05),transparent_70%)] bg-fixed">
       <HrHeader ctx={ctx} approvals={approvals} />
       <HrRail isAdmin={ctx.isAdmin} />
       <main id="main" className="lg:pl-[88px]">

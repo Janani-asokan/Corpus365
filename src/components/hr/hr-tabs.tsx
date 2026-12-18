@@ -20,7 +20,7 @@ export function HrTabs({ tabs }: { tabs: HrTab[] }) {
             <Link
               href={t.href}
               aria-current={t.href === activeHref ? "page" : undefined}
-              className={cn("block border-b-2 py-3 text-sm font-medium transition-colors", t.href === activeHref ? "border-brand text-brand" : "border-transparent text-ink-muted hover:text-ink")}
+              className={cn("block border-b-2 py-3 text-sm font-medium transition-colors", t.href === activeHref ? "border-brand text-brand [text-shadow:0_6px_14px_rgb(216_38_2/0.25)]" : "border-transparent text-ink-muted hover:text-ink")}
             >
               {t.label}
             </Link>

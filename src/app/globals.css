@@ -237,3 +237,9 @@
   background: radial-gradient(circle at 30% 25%, #ffb067, #d82602 60%, #9a1b00);
   box-shadow: 0 10px 20px -6px rgb(216 38 2 / 0.6), inset 0 -3px 6px rgb(0 0 0 / 0.25);
 }
+
+/* Glossy 3D avatar: a light highlight and soft depth on the coloured disc. */
+.avatar-3d {
+  background-image: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.38), transparent 46%), radial-gradient(circle at 70% 85%, rgb(0 0 0 / 0.22), transparent 55%);
+  box-shadow: 0 6px 14px -6px rgb(13 31 56 / 0.5), inset 0 -2px 4px rgb(0 0 0 / 0.15);
+}

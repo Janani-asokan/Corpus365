@@ -40,7 +40,7 @@ export default async function EmployeeProfilePage({ params, searchParams }: { pa
       {added && <p className="rounded-lg bg-brand-tint px-4 py-3 text-sm text-ink">Employee added. We emailed {e.email} an invitation to Corpus365 HR.</p>}
 
       <section className="overflow-hidden rounded-xl border border-line bg-white">
-        <div className="h-24 bg-[linear-gradient(120deg,#10243f,#1d4e89_55%,#d82602)]" />
+        <div className="relative h-28 overflow-hidden bg-[linear-gradient(120deg,#0d1f38,#1d4e89_55%,#d82602)]"><div aria-hidden className="floor-3d" /></div>
         <div className="flex flex-col gap-4 px-6 pb-6 sm:flex-row sm:items-end">
           <span className="-mt-10 w-fit rounded-full ring-4 ring-white"><Avatar name={e.name} size="xl" /></span>
           <div className="min-w-0 flex-1">

@@ -56,10 +56,10 @@ export default async function HrHomePage({ searchParams }: { searchParams: Promi
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* Left column: profile + reportees */}
         <div className="space-y-6">
-          <section className="overflow-hidden rounded-xl border border-line bg-white">
-            <div className="h-20 bg-[linear-gradient(120deg,#10243f,#d82602)]" />
-            <div className="-mt-10 px-5 pb-5 text-center">
-              <div className="flex justify-center"><span className="rounded-full ring-4 ring-white"><Avatar name={ctx.me.name} size="xl" /></span></div>
+          <section data-reveal className="overflow-hidden rounded-xl border border-line bg-white shadow-[0_24px_50px_-30px_rgb(13_31_56/0.45)]">
+            <div className="relative h-24 overflow-hidden bg-[linear-gradient(120deg,#0d1f38,#10243f_45%,#d82602)]"><div aria-hidden className="floor-3d" /></div>
+            <div className="relative -mt-10 px-5 pb-5 text-center">
+              <div className="flex justify-center"><span className="animate-float-a rounded-full shadow-[0_18px_30px_-10px_rgb(13_31_56/0.55)] ring-4 ring-white"><Avatar name={ctx.me.name} size="xl" /></span></div>
               <p className="mt-3 text-lg font-medium text-ink">{ctx.me.name}</p>
               <p className="text-sm text-ink-muted">{ctx.me.code} · {ctx.me.designation}</p>
               {profile?.department && <p className="text-xs text-ink-muted">{profile.department}</p>}
