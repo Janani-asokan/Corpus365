@@ -7,6 +7,7 @@ import { LinkButton } from "@/components/ui/button";
 import { FeatureCard } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
 import { EarningsCalculator } from "@/components/catalog/earnings-calculator";
+import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 export const metadata: Metadata = {
   title: "Become a Channel Partner",
@@ -30,35 +31,33 @@ const WAVES = [
 export default function PartnersPage() {
   return (
     <>
-      <section className="bg-ink text-paper">
-        <div className="container-page py-16 sm:py-24">
-          <p className="eyebrow !text-brand-light">Join us</p>
-          <h1 className="mt-4 max-w-3xl text-4xl leading-[1.05] font-bold sm:text-6xl">Become a Corpus365 Channel Partner</h1>
-          <p className="mt-5 max-w-2xl text-lg text-paper/80">
+      <PageHero3D variant="partners" size="lg">
+          <p className="eyebrow !text-amber">Join us</p>
+          <h1 className="mt-4 max-w-3xl text-4xl leading-[1.05] font-bold sm:text-6xl">Become a Corpus365 <span className="text-flame">Channel Partner</span></h1>
+          <p className="mt-5 max-w-2xl text-lg text-white/80">
             Help local businesses get set up with software that fits them, and earn on the sale and on every renewal. We are selecting 10–20 partners for the pilot in Kerala and Bengaluru.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <LinkButton href="/partners/apply" variant="primary" size="lg">Apply free <ArrowRight className="size-4" aria-hidden /></LinkButton>
+            <LinkButton href="/partners/apply" variant="primary" size="lg" className="shadow-[0_12px_30px_-8px_rgb(216_38_2/0.7)]">Apply free <ArrowRight className="size-4" aria-hidden /></LinkButton>
             <LinkButton href="/login" variant="inverse" size="lg">Partner sign in</LinkButton>
           </div>
-          <ol className="mt-12 grid gap-4 sm:grid-cols-3">
-            {[["Apply", "Free sign-up, no fees"], ["Train", "Short course and demo account"], ["Earn", "On sales and every renewal"]].map(([title, text]) => (
-              <li key={title} className="border-t-4 border-brand-light bg-ink-soft p-5">
-                <p className="font-semibold text-white">{title}</p>
-                <p className="mt-1 text-paper/80">{text}</p>
+          <ol className="mt-12 grid max-w-3xl gap-4 sm:grid-cols-3">
+            {[["Apply", "Free sign-up, no fees"], ["Train", "Short course and demo account"], ["Earn", "On sales and every renewal"]].map(([title, text], i) => (
+              <li key={title} className="flex gap-3 rounded-xl border border-white/15 bg-white/[0.06] p-5 backdrop-blur transition hover:border-amber/50 hover:bg-white/[0.09]">
+                <span className="orb-badge size-8 shrink-0 text-sm">{i + 1}</span>
+                <span><span className="block font-semibold text-white">{title}</span><span className="mt-1 block text-sm text-white/75">{text}</span></span>
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+      </PageHero3D>
 
       <section className="container-page py-16 sm:py-20">
         <p className="eyebrow">Channel partner growth path</p>
         <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Grow from Channel Partner to Platinum</h2>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {TIERS.map((tier, index) => (
-            <div key={tier.id} className="flex flex-col border-b-4 border-brand bg-surface p-5">
-              <div className="flex gap-1 text-brand-light" aria-hidden>{"★".repeat(index + 1)}</div>
+            <div key={tier.id} data-reveal style={{ "--reveal-delay": `${(index) * 80}ms` } as React.CSSProperties} className="lift-3d flex flex-col rounded-[var(--radius-card)] border border-line border-b-4 border-b-brand bg-surface p-5">
+              <div className="flex gap-1 text-amber" aria-hidden>{"★".repeat(index + 1)}</div>
               <h3 className="mt-2 text-lg font-semibold">{tier.name}</h3>
               <p className="text-sm text-ink-muted">
                 {index === TIERS.length - 1 ? `${tier.minActiveClients}+` : `${tier.minActiveClients}–${TIERS[index + 1]!.minActiveClients - 1}`} active clients
@@ -115,13 +114,14 @@ export default function PartnersPage() {
         </div>
       </section>
 
-      <section className="bg-brand text-paper">
-        <div className="container-page py-16 sm:py-20">
-          <p className="eyebrow !text-white/80">Our promise</p>
+      <section className="relative overflow-hidden bg-[linear-gradient(120deg,#0d1f38,#10243f_40%,#d82602)] text-paper">
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden"><div className="floor-3d" /></div>
+        <div className="container-page relative py-16 sm:py-20">
+          <p className="eyebrow !text-amber">Our promise</p>
           <p className="mt-4 max-w-3xl font-display text-3xl leading-tight font-semibold sm:text-4xl">Partners earn only from software sold and renewed. Never from recruiting.</p>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {["No joining fee or starter kit", "Written agreement before selling", "Single level: no override on others’ sales", "Fixed published prices, honest earnings claims"].map((p) => (
-              <li key={p} className="border-l-4 border-white/60 pl-3 text-paper/90">{p}</li>
+              <li key={p} className="border-l-4 border-amber pl-3 text-paper/90">{p}</li>
             ))}
           </ul>
         </div>
@@ -139,7 +139,7 @@ export default function PartnersPage() {
             </FeatureCard>
           ))}
         </div>
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+        <div data-reveal className="glow-border mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-surface p-6 shadow-[0_30px_60px_-28px_rgb(13_31_56/0.45)] sm:p-8">
           <div>
             <h2 className="text-2xl font-semibold">Ready to start?</h2>
             <p className="mt-1 text-ink-muted">Applying is free and takes two minutes.</p>

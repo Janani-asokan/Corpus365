@@ -17,8 +17,8 @@ export default async function CheckoutSuccessPage({ params }: { params: Promise<
 
   return (
     <div className="container-page max-w-2xl py-14 sm:py-20">
-      <Card className="p-8 text-center">
-        <CircleCheck className="mx-auto size-12 text-brand" aria-hidden />
+      <Card className="glow-border p-8 text-center shadow-[0_40px_80px_-30px_rgb(13_31_56/0.45)]">
+        <span className="orb-badge mx-auto size-16"><CircleCheck className="size-8" aria-hidden /></span>
         <h1 className="mt-4 text-2xl font-semibold">Payment received — thank you!</h1>
         <p className="mt-2 text-ink-muted">
           Order <span className="font-medium text-ink">{order.number}</span> · {formatMoney(order.total, 2)} incl. GST. A receipt is on its way to {user.email}.

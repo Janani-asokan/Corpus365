@@ -7,7 +7,6 @@ import { currentHrUser } from "@/server/hr/context";
 import { HR_SERVICES } from "@/content/hr-services";
 import { ServiceIcon } from "@/components/hr/service-icon";
 import { Layer, Tilt3D } from "@/components/home/tilt-3d";
-import { RevealOnScroll } from "@/components/motion/reveal-on-scroll";
 
 export const metadata: Metadata = {
   title: { absolute: "Corpus365 HR: people management for Indian businesses" },
@@ -112,7 +111,6 @@ export default async function HrLandingPage() {
       </header>
 
       <main id="main">
-        <RevealOnScroll />
         <section data-tilt-area className="relative overflow-hidden bg-[#0d1f38] pt-32 pb-24 text-white sm:pt-36 lg:pb-32">
           <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_70%_at_80%_35%,rgb(216_38_2/0.28),transparent_65%),radial-gradient(35%_50%_at_5%_5%,rgb(254_191_18/0.08),transparent_70%)]" />
           <div aria-hidden className="animate-orb absolute right-[-6rem] bottom-[-8rem] size-[28rem] rounded-full bg-brand/20 blur-3xl" />

@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Alert } from "@/components/ui/alert";
 import { OrderSummary } from "@/components/catalog/order-summary";
 import { CheckoutForm } from "@/components/forms/checkout-form";
+import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 export const metadata: Metadata = { title: "Checkout" };
 
@@ -32,8 +33,12 @@ export default async function CheckoutPage() {
   }
 
   return (
+    <>
+    <PageHero3D variant="shop" size="sm">
+      <p className="eyebrow !text-amber">Secure checkout</p>
+      <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Checkout</h1>
+    </PageHero3D>
     <div className="container-page py-10 sm:py-14">
-      <h1 className="text-3xl font-semibold">Checkout</h1>
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
         <Card className="p-6">
           <h2 className="mb-5 text-lg font-semibold">Billing details</h2>
@@ -59,6 +64,7 @@ export default async function CheckoutPage() {
         </Card>
       </div>
     </div>
+    </>
   );
 }
 

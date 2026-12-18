@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LinkButton } from "@/components/ui/button";
 import { APP_CATEGORIES } from "@/domain/marketplace";
+import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 export const metadata: Metadata = {
   title: "Developer resources: publishing guide",
@@ -53,12 +54,15 @@ const SECTIONS = [
 
 export default function DeveloperResourcesPage() {
   return (
-    <article className="container-page max-w-3xl py-12 sm:py-16">
-      <p className="eyebrow">Developer resources</p>
-      <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Publishing guide</h1>
-      <p className="mt-3 text-lg">Everything you need to get your application approved and discovered.</p>
+    <>
+    <PageHero3D variant="developers">
+      <p className="eyebrow !text-amber">Developer resources</p>
+      <h1 className="mt-2 text-3xl font-bold sm:text-5xl">Publishing <span className="text-flame">guide</span></h1>
+      <p className="mt-3 max-w-2xl text-lg text-white/75">Everything you need to get your application approved and discovered.</p>
+    </PageHero3D>
+    <article className="container-page max-w-3xl py-4 sm:py-8">
       {SECTIONS.map((s) => (
-        <section key={s.title} className="mt-10">
+        <section key={s.title} data-reveal className="mt-10">
           <h2 className="text-xl font-semibold">{s.title}</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5">{s.items.map((i) => <li key={i}>{i}</li>)}</ul>
         </section>
@@ -72,5 +76,6 @@ export default function DeveloperResourcesPage() {
         <LinkButton href="/developer/apps/new" variant="secondary">Submit an application</LinkButton>
       </div>
     </article>
+    </>
   );
 }

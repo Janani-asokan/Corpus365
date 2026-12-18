@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ProductIcon } from "@/components/ui/product-icon";
 import { Input } from "@/components/ui/field";
 import { OrderSummary } from "@/components/catalog/order-summary";
+import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 export const metadata: Metadata = { title: "Cart" };
 
@@ -17,8 +18,12 @@ export default async function CartPage() {
   const cart = await getCart();
 
   return (
+    <>
+    <PageHero3D variant="shop" size="sm">
+      <p className="eyebrow !text-amber">Secure checkout</p>
+      <h1 className="mt-1 text-3xl font-bold sm:text-4xl">Your cart</h1>
+    </PageHero3D>
     <div className="container-page py-10 sm:py-14">
-      <h1 className="text-3xl font-semibold">Your cart</h1>
 
       {cart.lines.length === 0 ? (
         <Card className="mt-6">
@@ -72,5 +77,6 @@ export default async function CartPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

@@ -230,3 +230,10 @@
   .cube, .float-mark { animation: none; }
   .media-3d, .logo-3d { transition: none; }
 }
+
+/* Glossy 3D number badge (flame sphere). */
+.orb-badge {
+  display: grid; place-items: center; border-radius: 9999px; color: white; font-weight: 700;
+  background: radial-gradient(circle at 30% 25%, #ffb067, #d82602 60%, #9a1b00);
+  box-shadow: 0 10px 20px -6px rgb(216 38 2 / 0.6), inset 0 -3px 6px rgb(0 0 0 / 0.25);
+}

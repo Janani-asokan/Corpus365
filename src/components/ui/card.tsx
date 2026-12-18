@@ -19,5 +19,5 @@ export function CardHeader({ title, description, action }: { title: React.ReactN
 
 /** Card with the brief's signature green top rule. */
 export function FeatureCard({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("border-t-4 border-brand bg-surface p-6", className)} {...props} />;
+  return <div data-reveal className={cn("lift-3d rounded-[var(--radius-card)] border border-line border-t-4 border-t-brand bg-surface p-6", className)} {...props} />;
 }

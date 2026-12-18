@@ -8,6 +8,7 @@ import { AppLogo } from "@/components/catalog/app-logo";
 import { RatingSummary } from "@/components/catalog/rating";
 import { LinkButton } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 export const metadata: Metadata = { title: "Compare applications", robots: { index: false }, alternates: { canonical: "/compare" } };
 
@@ -17,12 +18,17 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
   if (apps.length < 2) {
     return (
-      <div className="container-page py-16">
-        <h1 className="text-3xl font-semibold">Compare applications</h1>
+      <>
+      <PageHero3D size="sm">
+        <p className="eyebrow !text-amber">Compare</p>
+        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Compare applications</h1>
+      </PageHero3D>
+      <div className="container-page py-12">
         <EmptyState title="Pick at least two applications" action={<LinkButton href="/marketplace?type=app">Browse applications</LinkButton>}>
           Use the “Compare” button on any application page to add it here. You can compare up to three.
         </EmptyState>
       </div>
+      </>
     );
   }
 
@@ -40,10 +46,14 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   ];
 
   return (
+    <>
+    <PageHero3D size="sm">
+      <p className="eyebrow !text-amber">Compare</p>
+      <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Compare applications</h1>
+      <p className="mt-2 text-white/75">Features, pricing, trials and publishers side by side.</p>
+    </PageHero3D>
     <div className="container-page py-10 sm:py-14">
-      <p className="eyebrow">Compare</p>
-      <h1 className="mt-2 text-3xl font-semibold">Compare applications</h1>
-      <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-line">
+      <div data-reveal className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-white shadow-[0_30px_60px_-30px_rgb(13_31_56/0.35)]">
         <table className="w-full min-w-[640px] border-collapse text-left text-sm">
           <thead>
             <tr className="bg-paper">
@@ -74,5 +84,6 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
         </table>
       </div>
     </div>
+    </>
   );
 }

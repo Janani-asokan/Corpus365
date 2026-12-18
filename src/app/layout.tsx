@@ -4,6 +4,7 @@ import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 import "./globals.css";
 import { config } from "@/lib/config";
+import { RevealOnScroll } from "@/components/motion/reveal-on-scroll";
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.appUrl),
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         {children}
+        <RevealOnScroll />
       </body>
     </html>
   );
