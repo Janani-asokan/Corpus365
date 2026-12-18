@@ -6,6 +6,7 @@ import { categoryBySlug } from "@/domain/marketplace";
 import { ProductCard } from "@/components/catalog/product-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LinkButton } from "@/components/ui/button";
+import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 type Params = Promise<{ slug: string }>;
 
@@ -27,13 +28,12 @@ export default async function CategoryPage({ params }: { params: Params }) {
 
   return (
     <>
-      <section className="border-b border-line bg-paper">
-        <div className="container-page py-10 sm:py-14">
-          <nav aria-label="Breadcrumb" className="text-sm"><Link href="/categories" className="hover:text-ink">Categories</Link> <span aria-hidden>/</span> <span className="text-ink">{category.name}</span></nav>
-          <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">{category.name}</h1>
-          <p className="mt-2 max-w-2xl text-lg">{category.description}</p>
-        </div>
-      </section>
+      <PageHero3D variant={category.type === "hardware" ? "hardware" : "apps"}>
+          <nav aria-label="Breadcrumb" className="text-sm"><Link href="/categories" className="hover:text-white">Categories</Link> <span aria-hidden>/</span> <span className="text-white">{category.name}</span></nav>
+          <h1 className="mt-3 text-3xl font-bold sm:text-5xl">{category.name}</h1>
+          <p className="mt-3 max-w-2xl text-lg text-white/75">{category.description}</p>
+          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-white/85 backdrop-blur"><span className="size-1.5 rounded-full bg-amber" aria-hidden />{products.length} listing{products.length === 1 ? "" : "s"}</p>
+      </PageHero3D>
       <div className="container-page py-10">
         {products.length === 0 ? (
           <EmptyState title={`No ${category.name.toLowerCase()} listings yet`} action={category.type === "app" ? <LinkButton href="/developers/join">Publish yours</LinkButton> : undefined}>

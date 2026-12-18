@@ -4,6 +4,7 @@ import { Wrench } from "lucide-react";
 import { listProducts } from "@/server/services/catalog.service";
 import { HARDWARE_CATEGORIES } from "@/domain/marketplace";
 import { ProductCard } from "@/components/catalog/product-card";
+import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 export const metadata: Metadata = {
   title: "Business hardware",
@@ -15,16 +16,14 @@ export default async function HardwarePage() {
   const products = await listProducts({ type: "hardware" });
   return (
     <>
-      <section className="border-b border-line bg-paper">
-        <div className="container-page py-10 sm:py-14">
-          <p className="eyebrow">Hardware marketplace</p>
-          <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Devices that work with your applications</h1>
-          <p className="mt-2 max-w-2xl text-lg">Tested with Corpus365 apps, installed and serviced by our channel partners.</p>
+      <PageHero3D variant="hardware">
+          <p className="eyebrow !text-amber">Hardware marketplace</p>
+          <h1 className="mt-2 max-w-2xl text-3xl font-bold sm:text-5xl">Devices that work with <span className="text-flame">your applications</span></h1>
+          <p className="mt-3 max-w-2xl text-lg text-white/75">Tested with Corpus365 apps, installed and serviced by our channel partners.</p>
           <nav aria-label="Hardware categories" className="mt-6 flex flex-wrap gap-2">
-            {HARDWARE_CATEGORIES.map((c) => <Link key={c.slug} href={`/categories/${c.slug}`} className="rounded-full border border-line bg-white px-3 py-1.5 text-sm hover:border-brand hover:text-brand">{c.name}</Link>)}
+            {HARDWARE_CATEGORIES.map((c) => <Link key={c.slug} href={`/categories/${c.slug}`} className="rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-sm text-white/85 backdrop-blur transition hover:border-amber/60 hover:text-white">{c.name}</Link>)}
           </nav>
-        </div>
-      </section>
+      </PageHero3D>
       <div className="container-page py-10">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((p) => <ProductCard key={p.id} product={p} />)}

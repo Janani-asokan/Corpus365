@@ -91,47 +91,49 @@ export default async function ProductPage({ params }: { params: Params }) {
       )}
 
       {/* Header */}
-      <section className="border-b border-line bg-paper">
-        <div className="container-page py-8 sm:py-10">
-          <Link href={isApp ? "/marketplace?type=app" : "/hardware"} className="inline-flex items-center gap-1 text-sm hover:text-ink">
+      <section className="relative overflow-hidden bg-[#0d1f38] text-white/75">
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(45%_90%_at_90%_10%,rgb(216_38_2/0.32),transparent_65%),radial-gradient(30%_60%_at_5%_100%,rgb(254_191_18/0.10),transparent_70%)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden"><div className="floor-3d" /></div>
+        <div className="container-page relative py-8 sm:py-12">
+          <Link href={isApp ? "/marketplace?type=app" : "/hardware"} className="inline-flex items-center gap-1 text-sm text-white/70 hover:text-white">
             <ArrowLeft className="size-4" aria-hidden /> {isApp ? "All applications" : "All hardware"}
           </Link>
           <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div className="flex items-start gap-5">
-              <AppLogo product={product} size="xl" />
+              <AppLogo product={product} size="xl" className="logo-3d" />
               <div>
-                <p className="eyebrow">{categoryName(product.category)}</p>
-                <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">{product.name}</h1>
+                <p className="eyebrow !text-amber">{categoryName(product.category)}</p>
+                <h1 className="mt-1 text-3xl font-bold text-white sm:text-5xl">{product.name}</h1>
                 <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-sm">
                   by{" "}
                   {product.publisher.slug ? (
-                    <Link href={`/developers/${product.publisher.slug}`} className="font-medium text-ink hover:text-brand">{product.publisher.name}</Link>
+                    <Link href={`/developers/${product.publisher.slug}`} className="font-medium text-white hover:text-amber">{product.publisher.name}</Link>
                   ) : (
-                    <span className="font-medium text-ink">{product.publisher.name}</span>
+                    <span className="font-medium text-white">{product.publisher.name}</span>
                   )}
-                  {product.publisher.verified && <span className="inline-flex items-center gap-1 text-brand"><BadgeCheck className="size-4" aria-hidden />Verified publisher</span>}
+                  {product.publisher.verified && <span className="inline-flex items-center gap-1 text-amber"><BadgeCheck className="size-4" aria-hidden />Verified publisher</span>}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <RatingSummary average={product.rating.average} count={product.rating.count} />
+                  <RatingSummary average={product.rating.average} count={product.rating.count} className="rounded-full bg-white px-2.5 py-0.5" />
                   {product.status !== "live" && <StatusBadge status={product.status} />}
-                  {isApp && product.trialDays && product.plans.length > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-brand-tint px-2.5 py-0.5 text-xs font-medium text-brand"><Clock className="size-3.5" aria-hidden />{product.trialDays}-day free trial</span>}
+                  {isApp && product.trialDays && product.plans.length > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-amber px-2.5 py-0.5 text-xs font-semibold text-ink"><Clock className="size-3.5" aria-hidden />{product.trialDays}-day free trial</span>}
                 </div>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              {isApp && <CompareButton slug={product.slug} name={product.name} />}
+              {isApp && <CompareButton slug={product.slug} name={product.name} variant="inverse" />}
               {!preview && (
                 <form action={toggleSaveAction}>
                   <input type="hidden" name="productId" value={product.id} />
                   <input type="hidden" name="slug" value={product.slug} />
-                  <button type="submit" className={buttonStyles({ variant: "secondary", size: "sm" })} aria-pressed={saved.has(product.id)}>
-                    {saved.has(product.id) ? <BookmarkCheck className="size-4 text-brand" aria-hidden /> : <Bookmark className="size-4" aria-hidden />}
+                  <button type="submit" className={buttonStyles({ variant: "inverse", size: "sm" })} aria-pressed={saved.has(product.id)}>
+                    {saved.has(product.id) ? <BookmarkCheck className="size-4 text-amber" aria-hidden /> : <Bookmark className="size-4" aria-hidden />}
                     {saved.has(product.id) ? "Saved" : "Save"}
                   </button>
                 </form>
               )}
               {product.websiteUrl && (
-                <a href={product.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className={buttonStyles({ variant: "secondary", size: "sm" })}>
+                <a href={product.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className={buttonStyles({ variant: "inverse", size: "sm" })}>
                   <Globe className="size-4" aria-hidden /> Website
                 </a>
               )}
@@ -145,9 +147,9 @@ export default async function ProductPage({ params }: { params: Params }) {
           {/* Media */}
           <section aria-label="Screenshots and demo">
             {shots.length > 0 ? (
-              <ScreenshotGallery shots={shots} name={product.name} />
+              <div className="media-3d rounded-[var(--radius-card)]"><ScreenshotGallery shots={shots} name={product.name} /></div>
             ) : (
-              <div className="aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] border border-line">
+              <div className="media-3d aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] border border-line">
                 <AppPreview category={product.category} type={product.type} name={product.name} />
               </div>
             )}
@@ -170,9 +172,9 @@ export default async function ProductPage({ params }: { params: Params }) {
           <section>
             <h2 className="text-xl font-semibold">Key features</h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-              {product.features.map((f) => (
-                <li key={f} className="flex gap-3 rounded-xl border border-line p-4">
-                  <Check className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> <span className="text-ink">{f}</span>
+              {product.features.map((f, i) => (
+                <li key={f} data-reveal style={{ "--reveal-delay": `${(i % 4) * 60}ms` } as React.CSSProperties} className="lift-3d flex gap-3 rounded-xl border border-line bg-white p-4">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-tint"><Check className="size-3.5 text-brand" aria-hidden /></span> <span className="text-ink">{f}</span>
                 </li>
               ))}
             </ul>
@@ -257,7 +259,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         {/* Purchase sidebar */}
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          <Card className="p-6 shadow-[var(--shadow-card)]">
+          <Card className="glow-border p-6 shadow-[0_30px_60px_-28px_rgb(13_31_56/0.45)]">
             {preview ? (
               <Alert tone="info" title="Preview mode">Buying and trials open once the listing is published.</Alert>
             ) : product.status === "coming_soon" ? (

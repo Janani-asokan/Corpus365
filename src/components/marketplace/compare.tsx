@@ -46,13 +46,13 @@ function snapshot(): Item[] {
 const NONE: never[] = [];
 const useCompare = () => useSyncExternalStore(subscribe, snapshot, () => NONE);
 
-export function CompareButton({ slug, name }: { slug: string; name: string }) {
+export function CompareButton({ slug, name, variant = "secondary" }: { slug: string; name: string; variant?: "secondary" | "inverse" }) {
   const items = useCompare();
   const selected = items.some((i) => i.slug === slug);
   const full = !selected && items.length >= MAX;
   return (
     <Button
-      variant="secondary"
+      variant={variant}
       size="sm"
       disabled={full}
       title={full ? `You can compare up to ${MAX} applications` : undefined}

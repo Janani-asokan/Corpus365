@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 type SearchParams = Promise<{ type?: string; category?: string; industry?: string; q?: string; sort?: string }>;
 
@@ -49,11 +50,10 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <section className="border-b border-line bg-paper">
-        <div className="container-page py-10 sm:py-14">
-          <p className="eyebrow">Marketplace</p>
-          <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Explore applications</h1>
-          <p className="mt-2 max-w-2xl text-lg">Find software built for the way you work, and the devices that run it.</p>
+      <PageHero3D variant={type === "hardware" ? "hardware" : "apps"}>
+          <p className="eyebrow !text-amber">Marketplace</p>
+          <h1 className="mt-2 text-3xl font-bold sm:text-5xl">Explore <span className="text-flame">applications</span></h1>
+          <p className="mt-3 max-w-2xl text-lg text-white/75">Find software built for the way you work, and the devices that run it.</p>
           <form role="search" action="/marketplace" className="mt-6 flex max-w-2xl gap-2">
             {type && <input type="hidden" name="type" value={type} />}
             {category && <input type="hidden" name="category" value={category} />}
@@ -61,12 +61,11 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
             <label htmlFor="q" className="sr-only">Search the marketplace</label>
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-              <Input id="q" name="q" type="search" defaultValue={query} placeholder="Search by name, feature or publisher" className="bg-white pl-9" />
+              <Input id="q" name="q" type="search" defaultValue={query} placeholder="Search by name, feature or publisher" className="h-12 border-white/20 bg-white pl-9 shadow-[0_18px_40px_-16px_rgb(0_0_0/0.6)]" />
             </div>
-            <Button type="submit">Search</Button>
+            <Button type="submit" size="lg" className="shadow-[0_12px_30px_-8px_rgb(216_38_2/0.7)]">Search</Button>
           </form>
-        </div>
-      </section>
+      </PageHero3D>
 
       <div className="container-page grid gap-8 py-10 lg:grid-cols-[240px_1fr]">
         <aside aria-label="Filters" className="space-y-7 lg:sticky lg:top-24 lg:self-start">
