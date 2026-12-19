@@ -11,7 +11,7 @@ export function ServicesList({ services }: { services: HrService[] }) {
   const [q, setQ] = useState("");
   const shown = services.filter((s) => `${s.title} ${s.description}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
-    <div className="rounded-xl border border-line bg-white">
+    <div className="rounded-[var(--radius-card)] border border-line bg-surface shadow-card">
       <div className="border-b border-line p-4">
         <label className="relative block">
           <span className="sr-only">Search services</span>

@@ -88,5 +88,5 @@ export function PhoneOtpForm({ next, sms = true, whatsapp = true }: { next?: str
 }
 
 function StepNote({ state }: { state: ActionState }) {
-  return state.message ? <p className="rounded-lg bg-brand-tint px-3 py-2 text-sm text-ink">{state.message}</p> : null;
+  return state.message ? <p className="rounded-xl border border-success/20 bg-success-tint px-3 py-2 text-sm text-ink">{state.message}</p> : null;
 }

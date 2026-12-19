@@ -90,7 +90,7 @@ export default async function HrHomePage({ searchParams }: { searchParams: Promi
 
         {/* Right column */}
         <div className="min-w-0 space-y-6">
-          <div className="rounded-xl border border-line bg-white px-6 py-5">
+          <div className="rounded-[var(--radius-card)] border border-line bg-surface shadow-card px-6 py-5">
             <p className="text-xl font-medium text-ink">{greeting()}, {ctx.me.name.split(" ")[0]}</p>
             <p className="mt-1 text-sm text-ink-muted">Have a productive day. {formatDay(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
           </div>

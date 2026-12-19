@@ -38,7 +38,7 @@ export function TimerWidget({ running, jobs }: { running: { startedAt: string; l
     );
   }
   return (
-    <form action={start} className="flex flex-col gap-3 rounded-xl border border-line bg-white p-4 lg:flex-row lg:items-center">
+    <form action={start} className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-surface shadow-card p-4 lg:flex-row lg:items-center">
       <select name="jobId" aria-label="Job" className="h-10 rounded-lg border border-line-strong px-3 text-sm lg:w-64">
         <option value="">No job (general work)</option>
         {jobs.map((j) => <option key={j.value} value={j.value}>{j.label}</option>)}

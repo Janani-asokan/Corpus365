@@ -42,7 +42,7 @@ export default async function LeavePage({ searchParams }: { searchParams: Promis
             const r = balances.rows.find((x) => x.typeId === t.id);
             const left = t.annualDays - (r?.booked ?? 0) - (r?.pending ?? 0);
             return (
-              <li key={t.id} className="rounded-xl border border-line bg-white p-5">
+              <li key={t.id} className="rounded-[var(--radius-card)] border border-line bg-surface shadow-card p-5">
                 <p className="text-sm font-medium text-ink">{t.name}</p>
                 <p className="mt-2 text-3xl font-medium text-ink tabular-nums">{left}</p>
                 <p className="text-xs text-ink-muted">days available of {t.annualDays}{t.paid ? "" : " · unpaid"}</p>

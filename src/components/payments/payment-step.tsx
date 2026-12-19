@@ -119,7 +119,7 @@ export function PaymentStep({ payment }: { payment?: PendingPayment }) {
   }
 
   return (
-    <p role="status" className="flex items-center gap-2 rounded-lg bg-brand-tint px-4 py-3 text-sm text-brand">
+    <p role="status" className="flex items-center gap-2 rounded-xl border border-info/20 bg-info-tint px-4 py-3 text-sm text-info">
       {phase === "confirming" ? <ShieldCheck className="size-4" aria-hidden /> : <Loader2 className="size-4 animate-spin" aria-hidden />}
       {phase === "confirming" ? "Payment received — confirming with Razorpay…" : phase === "opening" ? "Opening secure payment…" : "Complete your payment in the Razorpay window."}
     </p>

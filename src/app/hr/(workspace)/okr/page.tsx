@@ -30,7 +30,7 @@ export default async function OkrPage({ searchParams }: { searchParams: Promise<
         <div className="min-w-0 space-y-4">
           {list.length === 0 && <Panel><Empty>No objectives yet. Add one with two or three measurable key results.</Empty></Panel>}
           {list.map(({ objective: o, owner, keyResults, progress }) => (
-            <article key={o.id} className="rounded-xl border border-line bg-white">
+            <article key={o.id} className="rounded-[var(--radius-card)] border border-line bg-surface shadow-card">
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-5">
                 <div className="min-w-0"><p className="font-medium text-ink">{o.title}</p><p className="text-sm text-ink-muted">{owner} · {o.period}</p></div>
                 <div className="w-40"><p className="mb-1 text-right text-sm font-medium text-ink tabular-nums">{progress}%</p><Progress value={progress} /></div>

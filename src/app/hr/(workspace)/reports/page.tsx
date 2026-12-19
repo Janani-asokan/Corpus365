@@ -15,7 +15,7 @@ export default async function ReportsPage() {
       <PageTitle title="Reports" description={ctx.isAdmin ? "Covering everyone in the organisation." : "Covering you and the people who report to you."} />
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {groups.map((g) => (
-          <section key={g} className="rounded-xl border border-line bg-white">
+          <section key={g} className="rounded-[var(--radius-card)] border border-line bg-surface shadow-card">
             <h2 className="border-b border-line px-5 py-3.5 text-[15px] font-medium text-ink">{g}</h2>
             <ul className="divide-y divide-line">
               {REPORTS.filter((r) => r.group === g).map((r) => (

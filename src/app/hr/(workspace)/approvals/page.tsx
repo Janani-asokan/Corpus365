@@ -32,7 +32,7 @@ export default async function ApprovalsPage() {
   return (
     <>
       <PageTitle title="Approvals" description={total === 0 ? "You’re all caught up." : `${total} request${total === 1 ? "" : "s"} waiting for your decision.`} />
-      {total === 0 && <div className="rounded-xl border border-line bg-white px-6 py-14 text-center text-sm text-ink-muted">Nothing to approve. Requests from people who report to you (or whose manager delegated to you) appear here.</div>}
+      {total === 0 && <div className="rounded-[var(--radius-card)] border border-line bg-surface shadow-card px-6 py-14 text-center text-sm text-ink-muted">Nothing to approve. Requests from people who report to you (or whose manager delegated to you) appear here.</div>}
       {leave.length > 0 && (
         <Panel title={`Leave (${leave.length})`} padded={false}>
           <ul className="divide-y divide-line">{leave.map(({ request: r, type, employee }) => <Row key={r.id} name={employee} title={`${type}, ${r.days} day${r.days === 1 ? "" : "s"}`} detail={`${formatDay(r.fromDate)} – ${formatDay(r.toDate)} · ${r.reason}`}><Decision action={decideLeaveAction} id={r.id} /></Row>)}</ul>

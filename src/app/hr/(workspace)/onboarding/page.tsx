@@ -24,7 +24,7 @@ export default async function OnboardingPage() {
         <div className="min-w-0 space-y-4">
           {active.length === 0 && <Panel><Empty>No one is joining yet. Add a candidate once you send an offer.</Empty></Panel>}
           {active.map(({ candidate: c, department }) => (
-            <article key={c.id} className="rounded-xl border border-line bg-white p-5">
+            <article key={c.id} className="rounded-[var(--radius-card)] border border-line bg-surface shadow-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <Avatar name={c.name} />

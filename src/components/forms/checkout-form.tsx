@@ -36,7 +36,7 @@ export function CheckoutForm({
       </Field>
 
       {partner?.locked ? (
-        <p className="rounded-lg bg-brand-tint px-4 py-3 text-sm text-brand">
+        <p className="rounded-xl border border-info/20 bg-info-tint px-4 py-3 text-sm text-info">
           Your Corpus365 partner is <span className="font-semibold">{partner.name}</span>. They’ll help you set up.
         </p>
       ) : (

@@ -44,7 +44,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <Link href={`/hr/home/calendar?month=${nextMonth(month)}`} aria-label="Next month" className="grid size-9 place-items-center rounded-lg border border-line bg-white hover:bg-paper"><ChevronRight className="size-4" /></Link>
         </div>}
       />
-      <div className="overflow-x-auto rounded-xl border border-line bg-white">
+      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface shadow-card">
         <div className="grid min-w-[760px] grid-cols-7">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="border-b border-line bg-paper/60 px-3 py-2 text-xs font-medium text-ink-muted uppercase">{d}</div>)}
           {cells.map((d) => {

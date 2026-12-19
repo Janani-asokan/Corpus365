@@ -23,7 +23,7 @@ export default async function OffboardingPage() {
         <div className="min-w-0 space-y-4">
           {open.length === 0 && <Panel><Empty>No exits in progress.</Empty></Panel>}
           {open.map(({ exit: x, employee, code, designation }) => (
-            <article key={x.id} className="rounded-xl border border-line bg-white p-5">
+            <article key={x.id} className="rounded-[var(--radius-card)] border border-line bg-surface shadow-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3"><Avatar name={employee} /><div><p className="font-medium text-ink">{employee} <span className="text-sm font-normal text-ink-muted">{code}</span></p><p className="text-sm text-ink-muted">{designation} · last day {formatDay(x.lastDay)}</p></div></div>
                 <HrStatus status={x.status} />
