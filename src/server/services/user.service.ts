@@ -74,6 +74,7 @@ export async function registerPartnerApplication(input: {
   region: string;
   profession: string;
   experience?: string | null;
+  partnerTypes?: ("b2b" | "var")[];
 }): Promise<User> {
   await assertEmailFree(input.email);
   const passwordHash = await hashPassword(input.password);
@@ -94,6 +95,7 @@ export async function registerPartnerApplication(input: {
         profession: input.profession,
         region: input.region,
         experience: input.experience ?? null,
+        partnerTypes: input.partnerTypes?.length ? input.partnerTypes : ["b2b"],
         agreementAcceptedAt: new Date(),
       });
       await audit(tx, { actorId: created.id, action: "partner.applied", entityId: created.id });
@@ -104,7 +106,7 @@ export async function registerPartnerApplication(input: {
   await getMailer().send({
     to: user.email,
     subject: "We received your Corpus365 partner application",
-    text: `Hi ${user.name},\n\nThanks for applying to become a Corpus365 Channel Partner. There is no fee to join. We review applications within a few working days and will email you when your partner link is active.`,
+    text: `Hi ${user.name},\n\nThanks for applying to become a Corpus365 partner. There is no fee to apply. We review applications within a few working days and will email you when your partner link is active.`,
   });
   return user;
 }

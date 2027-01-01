@@ -111,8 +111,12 @@ export const partnerSignupSchema = z.object({
   region: trimmed(80).min(2, "Enter your state or region."),
   profession: z.enum(PROFESSIONS, { error: "Choose what best describes you." }),
   experience: optionalText(600),
+  type_b2b: z.literal("on").optional(),
+  type_var: z.literal("on").optional(),
   agreement: z.literal("on", { error: "You must accept the partner agreement to apply." }),
-});
+})
+  .transform(({ type_b2b, type_var, ...rest }) => ({ ...rest, partnerTypes: [type_b2b && "b2b", type_var && "var"].filter(Boolean) as ("b2b" | "var")[] }))
+  .refine((v) => v.partnerTypes.length > 0, { path: ["partnerTypes"], message: "Choose at least one." });
 
 export const profileSchema = z.object({
   name,

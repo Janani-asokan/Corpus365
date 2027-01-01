@@ -3,7 +3,7 @@ import type { Role } from "@/domain/constants";
 export type NavIcon =
   | "dashboard" | "subscriptions" | "orders" | "settings" | "clients" | "earnings" | "bulk" | "resources"
   | "partners" | "products" | "payouts" | "quotes" | "store" | "apps" | "submit" | "analytics" | "interest"
-  | "profile" | "trials" | "saved" | "support" | "review" | "publishers" | "integrations" | "users";
+  | "profile" | "trials" | "saved" | "support" | "review" | "publishers" | "integrations" | "users" | "projects";
 
 export interface NavItem {
   href: string;
@@ -16,6 +16,7 @@ export interface NavItem {
 export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
   client: [
     { href: "/account", label: "My applications", icon: "apps", exact: true },
+    { href: "/account/projects", label: "Projects & installations", icon: "projects" },
     { href: "/account/subscriptions", label: "Active subscriptions", icon: "subscriptions" },
     { href: "/account/trials", label: "Trial applications", icon: "trials" },
     { href: "/account/orders", label: "Billing history", icon: "orders" },
@@ -25,17 +26,19 @@ export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
   ],
   developer: [
     { href: "/developer", label: "Overview", icon: "dashboard", exact: true },
-    { href: "/developer/apps", label: "My applications", icon: "apps", exact: true },
-    { href: "/developer/apps/new", label: "Submit application", icon: "submit" },
+    { href: "/developer/apps", label: "My solutions", icon: "apps", exact: true },
+    { href: "/developer/apps/new", label: "Submit a solution", icon: "submit" },
+    { href: "/developer/projects", label: "Client projects", icon: "projects" },
     { href: "/developer/analytics", label: "Application analytics", icon: "analytics" },
     { href: "/developer/interest", label: "Customer interest", icon: "interest" },
     { href: "/developer/subscriptions", label: "Subscriptions", icon: "subscriptions" },
     { href: "/developer/earnings", label: "Earnings", icon: "earnings" },
-    { href: "/developer/profile", label: "Publisher profile", icon: "profile" },
+    { href: "/developer/profile", label: "Technologist profile", icon: "profile" },
     { href: "/settings", label: "Settings", icon: "settings" },
   ],
   partner: [
     { href: "/partner", label: "Dashboard", icon: "dashboard", exact: true },
+    { href: "/partner/projects", label: "Projects", icon: "projects" },
     { href: "/partner/clients", label: "Clients & leads", icon: "clients" },
     { href: "/partner/earnings", label: "Earnings", icon: "earnings" },
     { href: "/partner/orders", label: "Bulk ordering", icon: "bulk" },
@@ -44,9 +47,10 @@ export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
   ],
   admin: [
     { href: "/admin", label: "Overview", icon: "dashboard", exact: true },
+    { href: "/admin/projects", label: "Projects", icon: "projects" },
     { href: "/admin/users", label: "Users & sign-ins", icon: "users" },
     { href: "/admin/apps", label: "Application review", icon: "review" },
-    { href: "/admin/developers", label: "Publishers", icon: "publishers" },
+    { href: "/admin/developers", label: "Technologists", icon: "publishers" },
     { href: "/admin/partners", label: "Partners", icon: "partners" },
     { href: "/admin/orders", label: "Orders", icon: "orders" },
     { href: "/admin/payouts", label: "Payouts", icon: "payouts" },
@@ -61,6 +65,6 @@ export const DASHBOARD_NAV: Record<Role, NavItem[]> = {
 export const ROLE_LABEL: Record<Role, string> = {
   client: "Customer account",
   partner: "Partner portal",
-  developer: "Publisher console",
+  developer: "Technologist console",
   admin: "Admin",
 };

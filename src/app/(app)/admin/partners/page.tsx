@@ -13,6 +13,12 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Table, Td, Th } from "@/components/ui/table";
 import { ActionForm } from "@/components/ui/action-form";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/field";
+import { Badge } from "@/components/ui/badge";
+import { partnerStandingAction } from "@/server/actions/project.actions";
+import { getRevenueRates } from "@/server/services/project.service";
+import { PARTNER_TYPES, PARTNER_TYPE_LABEL, eligibleForInstallation, licenceActive } from "@/domain/project";
+import { formatMoney } from "@/domain/money";
 
 export const metadata: Metadata = { title: "Partners" };
 
@@ -20,14 +26,14 @@ export default async function AdminPartnersPage({ searchParams }: { searchParams
   await requireUser(["admin"]);
   const requested = (await searchParams).status;
   const status = PARTNER_STATUSES.includes(requested as PartnerStatus) ? (requested as PartnerStatus) : undefined;
-  const partners = await listPartners(status);
+  const [partners, rates] = await Promise.all([listPartners(status), getRevenueRates()]);
   const performance = new Map(
     await Promise.all(partners.map(async ({ user }) => [user.id, await getPerformance(user.id)] as const)),
   );
 
   return (
     <>
-      <PageHeader title="Partners" description="Review applications and manage Channel Partners." />
+      <PageHeader title="Partners" description="Review applications, set each partner's type, and record the MoU and yearly licence. Only MoU-signed partners with a current licence can be given installation and AMC work." />
       <nav aria-label="Filter partners" className="mb-4 flex flex-wrap gap-2">
         {[undefined, ...PARTNER_STATUSES].map((s) => (
           <Link
@@ -46,7 +52,7 @@ export default async function AdminPartnersPage({ searchParams }: { searchParams
           <EmptyState title="No partners here" />
         ) : (
           <Table>
-            <thead><tr><Th>Partner</Th><Th>Profile</Th><Th>Status</Th><Th>Tier · clients</Th><Th>Actions</Th></tr></thead>
+            <thead><tr><Th>Partner</Th><Th>Profile</Th><Th>Status</Th><Th>Tier · clients</Th><Th>Type, MoU and licence</Th><Th>Actions</Th></tr></thead>
             <tbody>
               {partners.map(({ user, profile }) => {
                 const perf = performance.get(user.id)!;
@@ -65,6 +71,44 @@ export default async function AdminPartnersPage({ searchParams }: { searchParams
                     <Td><StatusBadge status={profile.status} /></Td>
                     <Td className="whitespace-nowrap">
                       {profile.status === "approved" ? <>{resolveTier(perf).name.replace(" Channel Partner", "")} · {perf.activeClients}</> : "—"}
+                    </Td>
+                    <Td className="min-w-72 space-y-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {eligibleForInstallation(profile) ? <Badge tone="success">Can install and do AMC</Badge> : <Badge tone="neutral">Not listed for installation</Badge>}
+                      </div>
+                      <ActionForm action={partnerStandingAction} label="Save type" variant="secondary">
+                        <input type="hidden" name="partnerId" value={user.id} />
+                        <input type="hidden" name="kind" value="types" />
+                        {PARTNER_TYPES.map((t) => (
+                          <label key={t} className="flex items-center gap-1.5 text-sm">
+                            <input type="checkbox" name="types" value={t} defaultChecked={profile.partnerTypes.includes(t)} className="size-4 accent-brand" />
+                            {PARTNER_TYPE_LABEL[t]}
+                          </label>
+                        ))}
+                      </ActionForm>
+                      {profile.mouSignedAt ? (
+                        <p className="text-sm">MoU signed {formatDate(profile.mouSignedAt)}<span className="block text-xs text-ink-muted">{profile.mouReference}</span></p>
+                      ) : (
+                        <ActionForm action={partnerStandingAction} label="Record MoU" variant="secondary">
+                          <input type="hidden" name="partnerId" value={user.id} />
+                          <input type="hidden" name="kind" value="mou" />
+                          <label className="sr-only" htmlFor={`mou-${user.id}`}>MoU reference</label>
+                          <Input id={`mou-${user.id}`} name="reference" placeholder="MoU no. / file" className="h-9 w-36" required />
+                        </ActionForm>
+                      )}
+                      <div className="space-y-1.5">
+                        <p className="text-sm">
+                          {profile.licenceValidUntil
+                            ? <>Licence {licenceActive(profile) ? "valid" : <span className="font-medium text-danger">lapsed</span>} to {formatDate(new Date(`${profile.licenceValidUntil}T00:00:00Z`))}</>
+                            : <span className="text-ink-muted">No licence yet</span>}
+                        </p>
+                        <ActionForm action={partnerStandingAction} label={profile.licenceValidUntil ? "Renew 1 year" : "Start licence"} variant="secondary" confirm={`Record the ${formatMoney(rates.licenceFee)} licence payment for ${user.name} and extend it by a year?`}>
+                          <input type="hidden" name="partnerId" value={user.id} />
+                          <input type="hidden" name="kind" value="licence" />
+                          <label className="sr-only" htmlFor={`lic-${user.id}`}>Licence payment reference</label>
+                          <Input id={`lic-${user.id}`} name="reference" placeholder={`${formatMoney(rates.licenceFee)} paid: ref`} className="h-9 w-40" required />
+                        </ActionForm>
+                      </div>
                     </Td>
                     <Td>
                       <div className="flex flex-wrap gap-2">

@@ -4,6 +4,7 @@ import { db } from "@/server/db/client";
 import { first } from "@/server/db/query";
 import { integrationSettings } from "@/server/db/schema";
 import { decryptJson, encryptJson } from "./crypto";
+import type { RevenueRates } from "@/domain/project";
 
 export interface EmailSettings {
   provider: "resend" | "brevo";
@@ -30,6 +31,8 @@ export interface GoogleSettings {
 }
 
 interface SettingsMap {
+  /** Revenue-sharing rates and the partner licence fee (not secret, but kept with the other admin settings). */
+  revenue: RevenueRates;
   email: EmailSettings;
   sms: SmsSettings;
   whatsapp: WhatsAppSettings;

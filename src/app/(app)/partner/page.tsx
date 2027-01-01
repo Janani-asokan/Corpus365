@@ -18,6 +18,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { LinkButton } from "@/components/ui/button";
 import { TierProgressCard } from "@/components/partner/tier-progress";
 import { ReferralLinkBuilder } from "@/components/partner/referral-link-builder";
+import { Alert } from "@/components/ui/alert";
+import { PARTNER_TYPE_LABEL, eligibleForInstallation, licenceActive, type PartnerType } from "@/domain/project";
 
 export const metadata: Metadata = { title: "Partner dashboard" };
 
@@ -42,6 +44,19 @@ export default async function PartnerDashboardPage() {
         description={<>Partner code <Badge tone="brand" className="font-mono">{profile.code}</Badge></>}
         actions={<LinkButton href="/partner/clients" variant="secondary">Add a lead</LinkButton>}
       />
+
+      {approved && (
+        <Alert tone={eligibleForInstallation(profile) ? "success" : "info"} title={(profile.partnerTypes as PartnerType[]).map((t) => PARTNER_TYPE_LABEL[t]).join(" and ")} className="mb-6">
+          {eligibleForInstallation(profile)
+            ? <>MoU signed and licence valid to {formatDate(new Date(`${profile.licenceValidUntil}T00:00:00Z`))}. You can be given installation and AMC work. </>
+            : <>
+                {profile.mouSignedAt ? "MoU signed. " : "No MoU on record yet. "}
+                {profile.licenceValidUntil ? (licenceActive(profile) ? `Licence valid to ${formatDate(new Date(`${profile.licenceValidUntil}T00:00:00Z`))}. ` : "Your yearly licence has lapsed: project shares are held until you renew. ") : "No yearly licence yet. "}
+                Installation and AMC work goes only to partners with a signed MoU and a current licence. Contact Corpus365 to complete them.{" "}
+              </>}
+          <Link href="/partner/projects" className="font-medium underline">See your projects</Link>
+        </Alert>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Active clients" value={performance.activeClients} icon={<Users className="size-4" />} />

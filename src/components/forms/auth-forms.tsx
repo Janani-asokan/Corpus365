@@ -98,6 +98,21 @@ export function PartnerApplicationForm() {
           </Select>
         )}
       </Field>
+      <fieldset>
+        <legend className="block text-sm font-medium text-ink">How will you work with Corpus365?</legend>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {[
+            { value: "b2b", label: "B2B partner", hint: "I sell to business clients and dealers." },
+            { value: "var", label: "Value Added Reseller", hint: "I add installation, integration or service." },
+          ].map((t) => (
+            <label key={t.value} className="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-tint">
+              <input type="checkbox" name={`type_${t.value}`} defaultChecked={state.values ? state.values[`type_${t.value}`] === "on" : t.value === "b2b"} className="mt-0.5 size-4 accent-[var(--color-brand)]" />
+              <span><span className="font-medium">{t.label}</span><span className="block text-xs text-ink-muted">{t.hint}</span></span>
+            </label>
+          ))}
+        </div>
+        {errors.partnerTypes && <p className="mt-1 text-xs font-medium text-danger">{errors.partnerTypes[0]}</p>}
+      </fieldset>
       <Field label="Tell us about the businesses you work with" name="experience" optional errors={errors.experience}>
         {(p) => <Textarea {...p} placeholder="e.g. I do accounts for 30 shops and two gyms in Thrissur." />}
       </Field>
@@ -112,7 +127,7 @@ export function PartnerApplicationForm() {
           <input type="checkbox" name="agreement" defaultChecked={state.values?.agreement === "on"} className="mt-0.5 size-4 accent-[var(--color-brand)]" aria-invalid={Boolean(errors.agreement)} aria-describedby={errors.agreement ? "agreement-error" : undefined} />
           <span>
             I have read and accept the{" "}
-            <Link href="/legal/partner-agreement" target="_blank" className="font-medium text-brand underline">Channel Partner agreement</Link>. I understand there is no fee to join and I earn only on software and hardware I sell.
+            <Link href="/legal/partner-agreement" target="_blank" className="font-medium text-brand underline">Channel Partner agreement</Link>. I understand there is no fee to apply, I earn only on what I sell, and installation and AMC work needs a signed MoU and a yearly licence.
           </span>
         </label>
         {errors.agreement && <p id="agreement-error" className="mt-1 text-xs font-medium text-danger">{errors.agreement[0]}</p>}

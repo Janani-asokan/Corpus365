@@ -11,7 +11,7 @@ import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 export const metadata: Metadata = {
   title: "Become a Channel Partner",
-  description: "Sell, install and support Corpus365 business software near you. Earn on every sale and every renewal. Free to join.",
+  description: "Sell, install and support Corpus365 business software near you. Earn on every sale and every renewal. Free to apply.",
 };
 
 const REWARDS = [
@@ -42,7 +42,7 @@ export default function PartnersPage() {
             <LinkButton href="/login" variant="inverse" size="lg">Partner sign in</LinkButton>
           </div>
           <ol className="mt-12 grid max-w-3xl gap-4 sm:grid-cols-3">
-            {[["Apply", "Free sign-up, no fees"], ["Train", "Short course and demo account"], ["Earn", "On sales and every renewal"]].map(([title, text], i) => (
+            {[["Apply", "Free to apply"], ["Train", "Short course and demo account"], ["Earn", "On sales and every renewal"]].map(([title, text], i) => (
               <li key={title} className="flex gap-3 rounded-xl border border-white/15 bg-white/[0.06] p-5 backdrop-blur transition hover:border-amber/50 hover:bg-white/[0.09]">
                 <span className="orb-badge size-8 shrink-0 text-sm">{i + 1}</span>
                 <span><span className="block font-semibold text-white">{title}</span><span className="mt-1 block text-sm text-white/75">{text}</span></span>
@@ -50,6 +50,28 @@ export default function PartnersPage() {
             ))}
           </ol>
       </PageHero3D>
+
+      <section className="container-page pt-16 sm:pt-20">
+        <p className="eyebrow">Two ways to partner</p>
+        <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Sell to businesses, or add value and install</h2>
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          <FeatureCard>
+            <h3 className="text-lg font-semibold">B2B partner</h3>
+            <p className="mt-1 text-sm font-medium text-brand">B2B firms, IT dealers, distributors and others</p>
+            <p className="mt-3 text-ink-muted">Connect with B2B clients in your area, open projects for them on Corpus365 and earn yearly revenue from what they buy, for as long as you renew your licence each year.</p>
+          </FeatureCard>
+          <FeatureCard>
+            <h3 className="text-lg font-semibold">Value Added Reseller (VAR)</h3>
+            <p className="mt-1 text-sm font-medium text-brand">Sellers who add technology or services</p>
+            <p className="mt-3 text-ink-muted">Survey the site, quote one package, install, and earn your margin. Sign the Corpus365 MoU to be listed for installation and annual maintenance (AMC) work.</p>
+          </FeatureCard>
+        </div>
+        <ul className="mt-6 grid gap-3 text-sm text-ink-soft sm:grid-cols-3">
+          {["Only MoU-signed partners are listed for installation and AMC", "Clients pay Corpus365; you are paid after the client signs off", "Revenue is shared while your yearly licence is current"].map((t) => (
+            <li key={t} className="rounded-xl border border-line bg-surface p-4 shadow-card">{t}</li>
+          ))}
+        </ul>
+      </section>
 
       <section className="container-page py-16 sm:py-20">
         <p className="eyebrow">Channel partner growth path</p>
@@ -120,7 +142,7 @@ export default function PartnersPage() {
           <p className="eyebrow !text-amber">Our promise</p>
           <p className="mt-4 max-w-3xl font-display text-3xl leading-tight font-semibold sm:text-4xl">Partners earn only from software sold and renewed. Never from recruiting.</p>
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-            {["No joining fee or starter kit", "Written agreement before selling", "Single level: no override on others’ sales", "Fixed published prices, honest earnings claims"].map((p) => (
+            {["No fee to apply, no starter kit", "Written agreement before selling", "Single level: no override on others’ sales", "Fixed published prices, honest earnings claims"].map((p) => (
               <li key={p} className="border-l-4 border-amber pl-3 text-paper/90">{p}</li>
             ))}
           </ul>

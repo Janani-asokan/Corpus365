@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 /** Every public page, including each published application and publisher. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = config.appUrl;
-  const staticPages = ["", "/marketplace", "/categories", "/hardware", "/developers", "/developers/resources", "/developers/join", "/partners", "/about", "/support", "/contact", "/legal/privacy", "/legal/terms"];
+  const staticPages = ["", "/marketplace", "/categories", "/hardware", "/developers", "/developers/resources", "/developers/join", "/partners", "/solutions", "/about", "/support", "/contact", "/legal/privacy", "/legal/terms"];
   const [listings, publishers] = await Promise.all([
     listPublicSlugs(),
     db

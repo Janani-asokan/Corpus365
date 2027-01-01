@@ -10,12 +10,13 @@ import { MobileMenu } from "./mobile-menu";
 export const MAIN_NAV = [
   { href: "/marketplace", label: "Explore Applications" },
   { href: "/categories", label: "Categories" },
-  { href: "/developers", label: "For Developers" },
+  { href: "/solutions", label: "Solutions" },
+  { href: "/developers", label: "For Technologists" },
   { href: "/partners", label: "For Partners" },
   { href: "/about", label: "About Us" },
 ];
 
-const DASHBOARD_LABEL = { client: "My account", partner: "Partner portal", developer: "Publisher console", admin: "Admin" } as const;
+const DASHBOARD_LABEL = { client: "My account", partner: "Partner portal", developer: "Technologist console", admin: "Admin" } as const;
 
 export async function SiteHeader() {
   const [user, cartLines] = await Promise.all([getCurrentUser(), readCartLines()]);
@@ -26,7 +27,7 @@ export async function SiteHeader() {
     { href: "/hardware", label: "Hardware" },
     ...(user
       ? [{ href: HOME_FOR_ROLE[user.role], label: DASHBOARD_LABEL[user.role] }]
-      : [{ href: "/login", label: "Sign in" }, { href: "/developers/join", label: "Publish your app" }]),
+      : [{ href: "/login", label: "Sign in" }, { href: "/solutions", label: "Start a project" }]),
   ];
 
   return (
@@ -65,7 +66,7 @@ export async function SiteHeader() {
             ) : (
               <>
                 <LinkButton href="/login" variant="ghost" size="sm">Sign In</LinkButton>
-                <LinkButton href="/developers/join" size="sm">Publish Your App</LinkButton>
+                <LinkButton href="/solutions" size="sm">Start a Project</LinkButton>
               </>
             )}
           </div>

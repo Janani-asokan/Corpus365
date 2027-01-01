@@ -30,8 +30,10 @@ import {
   unique,
   uniqueIndex,
   uuid,
+  jsonb,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { PROJECT_STAGES, SHARE_ROLES, type SolutionArea } from "@/domain/project";
 import {
   BILLING_INTERVALS,
   COMMISSION_KINDS,
@@ -75,6 +77,10 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () =>
 
 /** Human-friendly, gap-tolerant order numbers (C365-001001…), race-free. */
 export const orderNumberSeq = pgSequence("order_number_seq", { startWith: 1001 });
+export const projectNumberSeq = pgSequence("project_number_seq", { startWith: 1001 });
+export const projectStageEnum = pgEnum("project_stage", PROJECT_STAGES);
+export const shareRoleEnum = pgEnum("share_role", SHARE_ROLES);
+export const shareStatusEnum = pgEnum("share_status", ["due", "on_hold", "paid"]);
 
 /* ---------------------------------------------------------------- helpers */
 
@@ -220,6 +226,13 @@ export const partnerProfiles = pgTable(
     region: text("region").notNull(),
     experience: text("experience"),
     payoutUpi: text("payout_upi"),
+    /** "b2b" (sells to B2B clients) and/or "var" (Value Added Reseller). */
+    partnerTypes: text("partner_types").array().notNull().default(sql`'{b2b}'::text[]`),
+    /** Set when the partner has signed the Corpus365 MoU; required for installation and AMC work. */
+    mouSignedAt: tstz("mou_signed_at"),
+    mouReference: text("mou_reference"),
+    /** The yearly licence runs to this date (inclusive). Revenue is shared only while it is current. */
+    licenceValidUntil: date("licence_valid_until", { mode: "string" }),
     agreementAcceptedAt: tstz("agreement_accepted_at").notNull(),
     approvedAt: tstz("approved_at"),
     reviewNote: text("review_note"),
@@ -231,6 +244,7 @@ export const partnerProfiles = pgTable(
     check("partner_profiles_code_format", sql`${t.code} ~ '^[A-Z0-9]{4,12}$'`),
     check("partner_profiles_approved_has_date", sql`${t.status} <> 'approved' or ${t.approvedAt} is not null`),
     index("partner_profiles_status_idx").on(t.status),
+    check("partner_profiles_types_valid", sql`${t.partnerTypes} <@ array['b2b','var']::text[] and cardinality(${t.partnerTypes}) > 0`),
   ],
 );
 
@@ -756,3 +770,134 @@ export type AppRelease = typeof appReleases.$inferSelect;
 
 /* ------------------------------------------------------------------ HR */
 export * from "./hr-schema";
+
+/* ------------------------------------------------------------ projects */
+
+export interface QuoteLine {
+  description: string;
+  amount: number; // paise
+}
+
+/**
+ * One client order tracked from enquiry to annual maintenance. Contact details
+ * are kept on the project so a partner can open one for a client who has no
+ * account yet; it links to the client's account when they sign in with that email.
+ */
+export const projects = pgTable(
+  "projects",
+  {
+    id: id(),
+    number: text("number")
+      .notNull()
+      .default(sql`'PRJ-' || lpad(nextval('project_number_seq')::text, 6, '0')`),
+    clientId: uuid("client_id").references(() => users.id, { onDelete: "restrict" }),
+    contactName: text("contact_name").notNull(),
+    contactEmail: text("contact_email").notNull(),
+    contactPhone: text("contact_phone").notNull(),
+    companyName: text("company_name"),
+    title: text("title").notNull(),
+    area: text("area").$type<SolutionArea>().notNull(),
+    description: text("description").notNull(),
+    siteAddress: text("site_address").notNull(),
+    city: text("city").notNull(),
+    /** A listed solution, when the client chose one; its publisher is the Technologist. */
+    productId: uuid("product_id").references(() => products.id, { onDelete: "restrict" }),
+    technologistId: uuid("technologist_id").references(() => users.id, { onDelete: "restrict" }),
+    /** B2B partner who brought the client (earns the partner share). */
+    sellerId: uuid("seller_id").references(() => users.id, { onDelete: "restrict" }),
+    /** MoU-signed partner doing the survey, installation and AMC (the VAR). */
+    installerId: uuid("installer_id").references(() => users.id, { onDelete: "restrict" }),
+    createdBy: uuid("created_by").notNull().references(() => users.id, { onDelete: "restrict" }),
+    stage: projectStageEnum("stage").notNull().default("enquiry"),
+    surveyDate: date("survey_date", { mode: "string" }),
+    surveyNotes: text("survey_notes"),
+    quoteLines: jsonb("quote_lines").$type<QuoteLine[]>(),
+    quoteAmount: money("quote_amount"),
+    quoteNotes: text("quote_notes"),
+    warrantyMonths: integer("warranty_months"),
+    quoteSentAt: tstz("quote_sent_at"),
+    quoteAcceptedAt: tstz("quote_accepted_at"),
+    advanceAmount: money("advance_amount"),
+    advanceReference: text("advance_reference"),
+    advancePaidAt: tstz("advance_paid_at"),
+    installationNotes: text("installation_notes"),
+    installedAt: tstz("installed_at"),
+    signedOffAt: tstz("signed_off_at"),
+    signOffNote: text("sign_off_note"),
+    balanceReference: text("balance_reference"),
+    balancePaidAt: tstz("balance_paid_at"),
+    warrantyUntil: date("warranty_until", { mode: "string" }),
+    amcAmount: money("amc_amount"),
+    amcUntil: date("amc_until", { mode: "string" }),
+    currency: currency(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("projects_number_key").on(t.number),
+    index("projects_client_idx").on(t.clientId, t.createdAt.desc()),
+    index("projects_contact_email_idx").on(sql`lower(${t.contactEmail})`),
+    index("projects_seller_idx").on(t.sellerId),
+    index("projects_installer_idx").on(t.installerId),
+    index("projects_technologist_idx").on(t.technologistId),
+    index("projects_product_idx").on(t.productId),
+    index("projects_created_by_idx").on(t.createdBy),
+    index("projects_stage_idx").on(t.stage, t.createdAt.desc()),
+    check("projects_quote_positive", sql`${t.quoteAmount} is null or ${t.quoteAmount} > 0`),
+    check("projects_advance_range", sql`${t.advanceAmount} is null or (${t.advanceAmount} >= 0 and ${t.advanceAmount} <= coalesce(${t.quoteAmount}, 0))`),
+    check("projects_amc_nonnegative", sql`${t.amcAmount} is null or ${t.amcAmount} >= 0`),
+    check("projects_warranty_range", sql`${t.warrantyMonths} is null or ${t.warrantyMonths} between 0 and 120`),
+    check("projects_accept_needs_quote", sql`${t.quoteAcceptedAt} is null or ${t.quoteAmount} is not null`),
+    check("projects_advance_needs_acceptance", sql`${t.advancePaidAt} is null or ${t.quoteAcceptedAt} is not null`),
+    check("projects_signoff_needs_install", sql`${t.signedOffAt} is null or ${t.installedAt} is not null`),
+  ],
+);
+
+/** Timeline of what happened on a project, and who did it. */
+export const projectEvents = pgTable(
+  "project_events",
+  {
+    id: id(),
+    projectId: uuid("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("project_events_project_idx").on(t.projectId, t.createdAt), index("project_events_actor_idx").on(t.actorId)],
+);
+
+/**
+ * How a signed-off project's value is shared. Rates are copied at sign-off so
+ * later rate changes never rewrite history. Partner shares are put on hold
+ * while the partner's yearly licence has lapsed.
+ */
+export const projectShares = pgTable(
+  "project_shares",
+  {
+    id: id(),
+    projectId: uuid("project_id").notNull().references(() => projects.id, { onDelete: "restrict" }),
+    role: shareRoleEnum("role").notNull(),
+    /** Who receives it; NULL for Corpus365's own commission. */
+    userId: uuid("user_id").references(() => users.id, { onDelete: "restrict" }),
+    rate: integer("rate"),
+    amount: money("amount").notNull(),
+    currency: currency(),
+    status: shareStatusEnum("status").notNull().default("due"),
+    reference: text("reference"),
+    paidAt: tstz("paid_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    unique("project_shares_project_role_key").on(t.projectId, t.role),
+    index("project_shares_user_idx").on(t.userId, t.status),
+    check("project_shares_amount_nonnegative", sql`${t.amount} >= 0`),
+    check("project_shares_rate_range", sql`${t.rate} is null or ${t.rate} between 0 and 10000`),
+    check("project_shares_paid_consistency", sql`(${t.status} = 'paid') = (${t.paidAt} is not null and ${t.reference} is not null)`),
+    check("project_shares_platform_has_no_user", sql`(${t.role} = 'corpus365') = (${t.userId} is null)`),
+  ],
+);
+export type Project = typeof projects.$inferSelect;
+export type ProjectEvent = typeof projectEvents.$inferSelect;
+export type ProjectShare = typeof projectShares.$inferSelect;

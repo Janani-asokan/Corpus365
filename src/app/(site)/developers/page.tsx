@@ -6,7 +6,7 @@ import { APP_CATEGORIES } from "@/domain/marketplace";
 import { PageHero3D } from "@/components/layout/page-hero-3d";
 
 export const metadata: Metadata = {
-  title: "Publish your application",
+  title: "For Technologists: publish your solution",
   description: "Turn your application into a discoverable digital product. Publish it on Corpus365 and connect with businesses looking for solutions like yours.",
   alternates: { canonical: "/developers" },
 };
@@ -30,11 +30,11 @@ export default function DevelopersPage() {
   return (
     <>
       <PageHero3D variant="developers" size="lg">
-          <p className="eyebrow !text-amber">For developers</p>
-          <h1 className="mt-4 max-w-3xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-6xl">Your application deserves <span className="text-flame">an audience.</span></h1>
-          <p className="mt-6 max-w-2xl text-lg text-white/75">You build the application. We help you reach the audience. Publish on Corpus365 and connect with businesses looking for solutions like yours.</p>
+          <p className="eyebrow !text-amber">For Technologists</p>
+          <h1 className="mt-4 max-w-3xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-6xl">Your solution deserves <span className="text-flame">a sales and service network.</span></h1>
+          <p className="mt-6 max-w-2xl text-lg text-white/75">Technologists are verified individuals and companies who build solutions for devices on the market and for people’s needs. List yours on Corpus365: local partners sell it to B2B clients, MoU-signed partners install and maintain it, and you earn a royalty on sales.</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <LinkButton href="/developers/join" size="lg" className="shadow-[0_12px_30px_-8px_rgb(216_38_2/0.7)]">Become a Publisher <ArrowRight className="size-4" aria-hidden /></LinkButton>
+            <LinkButton href="/developers/join" size="lg" className="shadow-[0_12px_30px_-8px_rgb(216_38_2/0.7)]">Join as a Technologist <ArrowRight className="size-4" aria-hidden /></LinkButton>
             <LinkButton href="/developers/resources" variant="inverse" size="lg">Read the publishing guide</LinkButton>
           </div>
           <p className="mt-6 text-sm text-white/55">Free to create an account. Every application is reviewed before it goes live. We don’t promise customers or revenue; we give your app a professional home where buyers look.</p>
@@ -68,7 +68,7 @@ export default function DevelopersPage() {
           ))}
         </ol>
         <div className="mt-10 flex flex-wrap gap-3">
-          <LinkButton href="/developers/join" size="lg">Create publisher account</LinkButton>
+          <LinkButton href="/developers/join" size="lg">Create Technologist account</LinkButton>
           <LinkButton href="/login" size="lg" variant="secondary">I already have an account</LinkButton>
         </div>
       </Section>
